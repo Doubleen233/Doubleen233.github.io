@@ -3,8 +3,10 @@ name: Build and deploy blog
 on:
   push:
     branches: [source]
+  # Note: cron schedules are only registered from the default branch on push events.
+  # Two runs per day (UTC 01:17 / 13:17) = 09:17 / 21:17 Beijing time.
   schedule:
-    - cron: '17 1 * * *'
+    - cron: '17 1,13 * * *'
   workflow_dispatch:
 
 permissions:
