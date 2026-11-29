@@ -579,7 +579,7 @@ npm run deploy
 - **人工数据**：每次官方发布新赛事或截止日期变更时更新 `manual.json`。
 - **页面展示**：`updatedAt` 会显示在首屏统计区，便于访客判断数据新鲜度。
 
-自动化工作流默认每天运行两次（UTC 01:17 / 13:17，即北京时间 09:17 / 21:17）。若 HarmonyOS 长期未适配，可把定时任务改为 `node tools/competition/fetch-competitions.mjs --only=thirdplayer,huaweicloud,gitcode,manual`，减少一次无效请求。
+自动化工作流默认每天运行一次（UTC 18:00，即北京时间次日 02:00，避开白天高峰与源站业务时段）。若 HarmonyOS 长期未适配，可把定时任务改为 `node tools/competition/fetch-competitions.mjs --only=thirdplayer,huaweicloud,gitcode,manual`，减少一次无效请求。
 
 ### 降级发布策略
 

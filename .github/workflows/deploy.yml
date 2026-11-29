@@ -4,9 +4,9 @@ on:
   push:
     branches: [source]
   # Note: cron schedules are only registered from the default branch on push events.
-  # Two runs per day (UTC 01:17 / 13:17) = 09:17 / 21:17 Beijing time.
+  # One run per day at UTC 18:00 = 02:00 Beijing time (next calendar day).
   schedule:
-    - cron: '17 1,13 * * *'
+    - cron: '0 18 * * *'
   workflow_dispatch:
 
 permissions:

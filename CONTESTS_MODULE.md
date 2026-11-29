@@ -138,7 +138,7 @@ GitHub Actions workflow：
 .github/workflows/deploy.yml
 ```
 
-每天两次（UTC 01:17 / 13:17，北京时间 09:17 / 21:17）执行：
+每天一次（UTC 18:00，北京时间次日 02:00）执行：
 
 ```text
 npm install
