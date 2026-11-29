@@ -522,6 +522,44 @@
   background: #c85a5a;
 }
 
+.ct-source.is-cached {
+  color: #b5822c;
+}
+
+.ct-source.is-cached .ct-source-dot {
+  background: #e2a13a;
+}
+
+/* 降级发布提示 */
+.ct-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border: 1px solid #f3ddb7;
+  border-left: 3px solid #e2a13a;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #8a6a33;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ct-notice[hidden] {
+  display: none;
+}
+
+.ct-notice i {
+  margin-top: 2px;
+  color: #d99521;
+}
+
+.ct-page-foot .ct-data-stamp {
+  color: #8d8d8d;
+  font-weight: 600;
+}
+
 .ct-loading {
   padding: 40px 0;
   color: #9aa0ab;

@@ -314,6 +314,36 @@ a.cp-source-pill:hover {
   box-shadow: 0 0 0 3px rgba(254, 150, 0, 0.14);
 }
 
+.cp-source-pill.is-cached .cp-source-dot {
+  background: #e2a13a;
+  box-shadow: 0 0 0 3px rgba(226, 161, 58, 0.16);
+}
+
+/* ---------- 降级发布提示 ---------- */
+.cp-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 2px 0;
+  padding: 11px 14px;
+  border: 1px solid #f3ddb7;
+  border-left: 3px solid #e2a13a;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #8a6a33;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.cp-notice[hidden] {
+  display: none;
+}
+
+.cp-notice i {
+  margin-top: 2px;
+  color: #d99521;
+}
+
 /* ---------- View bar ---------- */
 .cp-viewbar {
   display: flex;
@@ -1278,6 +1308,12 @@ a.cp-source-pill:hover {
 .cp-page-foot i {
   margin-right: 5px;
   color: #c9c9c9;
+}
+
+.cp-page-foot .cp-data-stamp {
+  margin-bottom: 6px;
+  color: #8d8d8d;
+  font-weight: 600;
 }
 
 .cp-noscript {

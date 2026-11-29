@@ -55,6 +55,9 @@ const SOURCES = {
   }
 };
 
+// 这几个平台缺失或回退缓存时视为“降级发布”，需要在页面上明确提示。
+const PRIMARY_SOURCE_IDS = ['codeforces', 'atcoder', 'leetcode', 'nowcoder'];
+
 const args = new Set(process.argv.slice(2));
 const OFFLINE = args.has('--offline');
 const DRY_RUN = args.has('--dry-run');
@@ -82,6 +85,23 @@ async function writeJson(file, value) {
   await fs.writeFile(file, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
 
+/**
+ * 读取上一次构建提交进仓库的数据文件，作为没有抓取缓存时的兜底，
+ * 保证某个平台挂掉时仍能沿用上次的赛程条目，而不是从页面上消失。
+ */
+async function loadSnapshot(platformId) {
+  const text = await readText(path.join(DATA_DIR, 'contests.json'));
+  if (!text) return null;
+  try {
+    const data = JSON.parse(text);
+    const items = (data.items || []).filter((item) => item.platform === platformId);
+    if (!items.length) return null;
+    return { items, cachedAt: data.updatedAt || '' };
+  } catch {
+    return null;
+  }
+}
+
 async function readCache(file) {
   const text = await readText(file);
   if (!text) return null;
@@ -96,6 +116,16 @@ async function readCache(file) {
 async function writeCache(file, items) {
   await ensureDir(CACHE_DIR);
   await fs.writeFile(file, `${JSON.stringify(items, null, 2)}\n`, 'utf8');
+}
+
+/** 缓存文件最后写入时间，用于在页面上标注“缓存截至何时”。 */
+async function cacheMtime(file) {
+  try {
+    const stat = await fs.stat(file);
+    return stat.mtime.toISOString();
+  } catch {
+    return '';
+  }
 }
 
 async function request(url, options = {}) {
@@ -413,36 +443,75 @@ async function main() {
     try {
       const result = await job();
       all.push(...result.items);
+      // usedCache 由各抓取函数显式返回；旧分支只给了 message，这里做一次兜底识别。
+      const usedCache = result.usedCache === true || /缓存/.test(result.message || '');
       sources.push({
         id,
         name: source.name,
         url: source.url,
-        status: 'ok',
+        status: usedCache ? 'cached' : 'ok',
         count: result.items.length,
-        message: result.message
+        message: result.message,
+        ...(usedCache ? { cachedAt: await cacheMtime(path.join(CACHE_DIR, `${id}.json`)) } : {})
       });
-      console.log(`[ok] ${id}: ${result.items.length} 条 - ${result.message}`);
+      console.log(`[${usedCache ? 'cache' : 'ok'}] ${id}: ${result.items.length} 条 - ${result.message}`);
     } catch (error) {
-      sources.push({
-        id,
-        name: source.name,
-        url: source.url,
-        status: 'failed',
-        count: 0,
-        message: String(error.message || error)
-      });
-      console.warn(`[warn] ${id}: ${error.message || error}`);
+      const snapshot = await loadSnapshot(id);
+      if (snapshot) {
+        all.push(...snapshot.items);
+        sources.push({
+          id,
+          name: source.name,
+          url: source.url,
+          status: 'cached',
+          count: snapshot.items.length,
+          message: `抓取失败（${error.message || error}），沿用上次构建数据`,
+          cachedAt: snapshot.cachedAt
+        });
+        console.warn(`[cache] ${id}: 抓取失败，沿用上次构建数据 ${snapshot.items.length} 条`);
+      } else {
+        sources.push({
+          id,
+          name: source.name,
+          url: source.url,
+          status: 'failed',
+          count: 0,
+          message: String(error.message || error)
+        });
+        console.warn(`[warn] ${id}: ${error.message || error}`);
+      }
     }
   }
 
   const items = dedupe(all).sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+  const degradedSources = sources
+    .filter((source) => PRIMARY_SOURCE_IDS.includes(source.id) && source.status !== 'ok')
+    .map((source) => ({
+      id: source.id,
+      name: source.name,
+      status: source.status,
+      message: source.message,
+      cachedAt: source.cachedAt || ''
+    }));
+
   const output = {
     updatedAt: startedAt.toISOString(),
     generatedBy: 'tools/contests/fetch-contests.mjs',
     timezone: 'Asia/Shanghai',
+    degraded: degradedSources.length > 0,
+    degradedSources,
     sources,
     items
   };
+
+  if (degradedSources.length) {
+    console.warn(
+      `[degraded] 降级发布：${degradedSources
+        .map((source) => `${source.id}(${source.status === 'cached' ? '缓存' : '失败'})`)
+        .join('、')}`
+    );
+  }
 
   if (DRY_RUN) {
     console.log(`[dry-run] 共 ${items.length} 条，未写入文件。`);

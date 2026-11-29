@@ -24,7 +24,9 @@
 
   var root = null;
   var els = {};
-  var baseData = { updatedAt: '', sources: [], items: [] };
+  var baseData = { updatedAt: '', degraded: false, degradedSources: [], sources: [], items: [] };
+  // 只有这些平台缺失才算降级。
+  var PRIMARY_SOURCE_IDS = ['codeforces', 'atcoder', 'leetcode', 'nowcoder'];
   var allItems = [];
   var globalBound = false;
 
@@ -138,10 +140,31 @@
     if (Number.isNaN(date.getTime())) return '--';
     return new Intl.DateTimeFormat('zh-CN', {
       timeZone: 'Asia/Shanghai',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(date);
+  }
+
+  function fmtClock(value) {
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
       year: 'numeric',
       month: '2-digit',
-      day: '2-digit'
-    }).format(date);
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(date).replace(/\//g, '-');
+  }
+
+  function fmtStamp(value) {
+    var clock = fmtClock(value);
+    return clock ? clock + '（北京时间）' : '';
   }
 
   function daysFromNow(item) {
@@ -235,9 +258,11 @@
       return;
     }
     els.sources.innerHTML = sources.map(function (source) {
-      var failed = source.status === 'failed' ? ' is-failed' : '';
-      var title = source.message || '';
-      return '<span class="ct-source' + failed + '" title="' + esc(title) + '">' +
+      var cls = 'ct-source';
+      if (source.status === 'failed') cls += ' is-failed';
+      if (source.status === 'cached') cls += ' is-cached';
+      var title = (source.message || '') + (source.cachedAt ? ' · 缓存于 ' + fmtStamp(source.cachedAt) : '');
+      return '<span class="' + cls + '" title="' + esc(title) + '">' +
         '<span class="ct-source-dot"></span>' + esc(source.name || source.id) +
         (source.count != null ? ' · ' + source.count : '') + '</span>';
     }).join('');
@@ -318,6 +343,51 @@
     renderPlatforms();
     renderList();
     renderSources();
+    renderNotice();
+    renderDataStamp();
+  }
+
+  /* 降级发布提示：某个平台抓取失败或回退缓存时，明确标注数据时间与缺口。 */
+  function renderNotice() {
+    if (!els.notice) return;
+
+    var bad = baseData.degradedSources;
+    if (!Array.isArray(bad) || !bad.length) {
+      bad = (baseData.sources || []).filter(function (source) {
+        if (PRIMARY_SOURCE_IDS.indexOf(source.id) < 0) return false;
+        return source.status === 'failed' || source.status === 'cached';
+      });
+    }
+    var stamp = fmtStamp(baseData.updatedAt);
+
+    if (!bad.length) {
+      els.notice.hidden = true;
+      els.notice.innerHTML = '';
+      return;
+    }
+
+    var parts = bad.map(function (source) {
+      var label = esc(source.name || source.id);
+      if (source.status === 'cached' && source.cachedAt) {
+        return label + '（缓存于 ' + esc(fmtClock(source.cachedAt)) + '）';
+      }
+      return label + '（本次抓取失败）';
+    });
+
+    els.notice.hidden = false;
+    els.notice.innerHTML =
+      '<i class="fa fa-exclamation-triangle" aria-hidden="true"></i>' +
+      '<span>部分平台本次未取到实时数据：' + parts.join('、') +
+      '。页面仍展示最近一次可用赛程，请注意核对官网。' +
+      (stamp ? '本次数据时间：' + esc(stamp) : '') + '</span>';
+  }
+
+  function renderDataStamp() {
+    if (!els.dataStamp) return;
+    var stamp = fmtStamp(baseData.updatedAt);
+    els.dataStamp.innerHTML = stamp
+      ? '<i class="fa fa-clock-o" aria-hidden="true"></i> 数据更新于 ' + esc(stamp) + '，由 GitHub Actions 定时抓取并构建。'
+      : '<i class="fa fa-clock-o" aria-hidden="true"></i> 暂无数据更新时间。';
   }
 
   function cacheElements() {
@@ -332,7 +402,9 @@
       result: root.querySelector('#ct-result'),
       list: root.querySelector('#ct-list'),
       empty: root.querySelector('#ct-empty'),
-      sources: root.querySelector('#ct-sources')
+      sources: root.querySelector('#ct-sources'),
+      notice: root.querySelector('#ct-notice'),
+      dataStamp: root.querySelector('#ct-data-stamp')
     };
   }
 

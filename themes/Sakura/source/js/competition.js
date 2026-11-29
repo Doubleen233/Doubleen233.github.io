@@ -21,7 +21,9 @@
 
   var root = null;
   var els = {};
-  var baseData = { updatedAt: '', sources: [], items: [] };
+  var baseData = { updatedAt: '', degraded: false, degradedSources: [], sources: [], items: [] };
+  // 只有这些主数据源缺失才算降级；HarmonyOS 等长期走人工收录的来源不算。
+  var PRIMARY_SOURCE_IDS = ['thirdplayer', 'huaweicloud', 'gitcode'];
   var allItems = [];
   var manualItems = [];
   var lastFocus = null;
@@ -112,7 +114,21 @@
     if (!value) return '--';
     var date = new Date(value);
     if (Number.isNaN(date.getTime())) return '--';
-    return date.getFullYear() + '.' + pad(date.getMonth() + 1) + '.' + pad(date.getDate());
+    return pad(date.getMonth() + 1) + '.' + pad(date.getDate()) + ' ' +
+      pad(date.getHours()) + ':' + pad(date.getMinutes());
+  }
+
+  function fmtClock(value) {
+    if (!value) return '';
+    var date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) +
+      ' ' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+  }
+
+  function fmtStamp(value) {
+    var clock = fmtClock(value);
+    return clock ? clock + '（北京时间）' : '';
   }
 
   function levelClass(level) {
@@ -252,6 +268,8 @@
   function setBaseData(data) {
     baseData = {
       updatedAt: (data && data.updatedAt) || '',
+      degraded: !!(data && data.degraded),
+      degradedSources: data && Array.isArray(data.degradedSources) ? data.degradedSources : [],
       sources: data && Array.isArray(data.sources) ? data.sources : [],
       items: data && Array.isArray(data.items) ? data.items : []
     };
@@ -501,9 +519,11 @@
     baseData.sources.forEach(function (source) {
       var cls = 'cp-source-pill';
       if (source.status === 'failed') cls += ' is-failed';
+      if (source.status === 'cached') cls += ' is-cached';
       if (source.status === 'manual') cls += ' is-manual';
       var title = source.name + (source.count != null ? ' · ' + source.count + ' 条' : '') +
-        (source.message ? ' · ' + source.message : '');
+        (source.message ? ' · ' + source.message : '') +
+        (source.cachedAt ? ' · 缓存于 ' + fmtStamp(source.cachedAt) : '');
       var inner = '<span class="cp-source-dot"></span>' + esc(source.name) +
         (source.count != null ? ' <span>' + source.count + '</span>' : '');
 
@@ -525,6 +545,49 @@
     }
 
     els.sources.innerHTML = html;
+  }
+
+  /* 降级发布提示：某个主来源抓取失败或回退缓存时，明确告诉访客数据的时间与缺口。 */
+  function renderNotice() {
+    if (!els.notice) return;
+
+    var bad = baseData.degradedSources;
+    if (!Array.isArray(bad) || !bad.length) {
+      bad = (baseData.sources || []).filter(function (source) {
+        if (PRIMARY_SOURCE_IDS.indexOf(source.id) < 0) return false;
+        return source.status === 'failed' || source.status === 'cached';
+      });
+    }
+    var stamp = fmtStamp(baseData.updatedAt);
+
+    if (!bad.length) {
+      els.notice.hidden = true;
+      els.notice.innerHTML = '';
+      return;
+    }
+
+    var parts = bad.map(function (source) {
+      var label = esc(source.name || source.id);
+      if (source.status === 'cached' && source.cachedAt) {
+        return label + '（缓存于 ' + esc(fmtClock(source.cachedAt)) + '）';
+      }
+      return label + '（本次抓取失败）';
+    });
+
+    els.notice.hidden = false;
+    els.notice.innerHTML =
+      '<i class="fa fa-exclamation-triangle" aria-hidden="true"></i>' +
+      '<span>部分数据源本次未取到实时数据：' + parts.join('、') +
+      '。页面仍展示最近一次可用数据，注意核对官网最新信息。' +
+      (stamp ? '本次数据时间：' + esc(stamp) : '') + '</span>';
+  }
+
+  function renderDataStamp() {
+    if (!els.dataStamp) return;
+    var stamp = fmtStamp(baseData.updatedAt);
+    els.dataStamp.innerHTML = stamp
+      ? '<i class="fa fa-clock-o" aria-hidden="true"></i> 数据更新于 ' + esc(stamp) + '，由 GitHub Actions 定时抓取并构建。'
+      : '<i class="fa fa-clock-o" aria-hidden="true"></i> 暂无数据更新时间。';
   }
 
   function renderActiveFilters() {
@@ -769,6 +832,8 @@
   function renderAll() {
     renderStats();
     renderSources();
+    renderNotice();
+    renderDataStamp();
     renderActiveFilters();
     renderList();
     renderCalendar();
@@ -1356,6 +1421,8 @@
   function cacheElements() {
     els = {
       sources: root.querySelector('#cp-sources'),
+      notice: root.querySelector('#cp-notice'),
+      dataStamp: root.querySelector('#cp-data-stamp'),
       statOpen: root.querySelector('#cp-stat-open'),
       statSoon: root.querySelector('#cp-stat-soon'),
       statTotal: root.querySelector('#cp-stat-total'),

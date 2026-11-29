@@ -35,47 +35,71 @@ jobs:
       - name: Fetch competition data
         run: npm run competition:fetch
 
-      - name: Verify primary sources
+      - name: Check competition data (degraded allowed)
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
           const data = JSON.parse(fs.readFileSync('source/_data/competitions.json', 'utf8'));
-          const required = ['thirdplayer', 'huaweicloud', 'gitcode'];
-          const missing = required.filter((id) => {
-            const source = data.sources.find((item) => item.id === id);
-            return !source || source.status !== 'ok' || !source.count || /缓存/.test(source.message || '');
-          });
-          if (missing.length) {
-            console.error('Unavailable or cached sources: ' + missing.join(', ') + '; refusing to deploy partial data.');
+          const primary = ['thirdplayer', 'huaweicloud', 'gitcode'];
+          const lines = [];
+          const statusOf = (id) => {
+            const s = (data.sources || []).find((x) => x.id === id);
+            return s ? `${s.status}${s.cachedAt ? ` (缓存 ${s.cachedAt})` : ''}` : 'missing';
+          };
+          const degraded = (data.degradedSources || []).map((s) => s.id);
+
+          console.log(`updatedAt=${data.updatedAt} items=${data.items.length}`);
+          primary.forEach((id) => console.log(`  ${id}: ${statusOf(id)}`));
+
+          lines.push('### 赛事聚合 /competition/');
+          lines.push(`- 数据时间：${data.updatedAt}`);
+          lines.push(`- 收录条数：${data.items.length}`);
+          lines.push(`- 来源状态：${primary.map((id) => `${id}=${statusOf(id)}`).join('，')}`);
+          lines.push(degraded.length ? `- ⚠️ 降级发布：${degraded.join('、')} 未取到实时数据，页面会显示提示条` : '- ✅ 全部主来源实时抓取成功');
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+
+          if (!data.items.length) {
+            console.error('No competition items at all; refusing to publish an empty page.');
             process.exit(1);
           }
-          console.log(`total=${data.items.length} ` + required.map((id) => {
-            const source = data.sources.find((item) => item.id === id);
-            return `${id}=${source.count}`;
-          }).join(' '));
+          if (degraded.length) {
+            console.log(`::warning title=赛事数据降级发布::${degraded.join(', ')} 未取到实时数据，已使用缓存或跳过该来源，页面会显示提示条。`);
+          }
           NODE
 
       - name: Fetch programming contests
         run: npm run contests:fetch
 
-      - name: Verify contest sources
+      - name: Check contest data (degraded allowed)
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
           const data = JSON.parse(fs.readFileSync('source/_data/contests.json', 'utf8'));
-          const required = ['codeforces', 'atcoder', 'leetcode', 'nowcoder'];
-          const missing = required.filter((id) => {
-            const source = data.sources.find((item) => item.id === id);
-            return !source || source.status !== 'ok' || !source.count || /缓存/.test(source.message || '');
-          });
-          if (missing.length) {
-            console.error('Unavailable or cached contest sources: ' + missing.join(', ') + '; refusing to deploy partial data.');
+          const primary = ['codeforces', 'atcoder', 'leetcode', 'nowcoder'];
+          const lines = [];
+          const statusOf = (id) => {
+            const s = (data.sources || []).find((x) => x.id === id);
+            return s ? `${s.status}${s.cachedAt ? ` (缓存 ${s.cachedAt})` : ''}` : 'missing';
+          };
+          const degraded = (data.degradedSources || []).map((s) => s.id);
+
+          console.log(`updatedAt=${data.updatedAt} items=${data.items.length}`);
+          primary.forEach((id) => console.log(`  ${id}: ${statusOf(id)}`));
+
+          lines.push('### 编程比赛 /contests/');
+          lines.push(`- 数据时间：${data.updatedAt}`);
+          lines.push(`- 收录条数：${data.items.length}`);
+          lines.push(`- 来源状态：${primary.map((id) => `${id}=${statusOf(id)}`).join('，')}`);
+          lines.push(degraded.length ? `- ⚠️ 降级发布：${degraded.join('、')} 未取到实时数据，页面会显示提示条` : '- ✅ 全部平台实时抓取成功');
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+
+          if (!data.items.length) {
+            console.error('No contest items at all; refusing to publish an empty page.');
             process.exit(1);
           }
-          console.log(`total=${data.items.length} ` + required.map((id) => {
-            const source = data.sources.find((item) => item.id === id);
-            return `${id}=${source.count}`;
-          }).join(' '));
+          if (degraded.length) {
+            console.log(`::warning title=比赛数据降级发布::${degraded.join(', ')} 未取到实时数据，已使用缓存或跳过该平台，页面会显示提示条。`);
+          }
           NODE
 
       - name: Build static site

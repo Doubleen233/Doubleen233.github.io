@@ -579,7 +579,14 @@ npm run deploy
 - **人工数据**：每次官方发布新赛事或截止日期变更时更新 `manual.json`。
 - **页面展示**：`updatedAt` 会显示在首屏统计区，便于访客判断数据新鲜度。
 
-自动化工作流默认每天运行一次。若 HarmonyOS 长期未适配，可把定时任务改为 `node tools/competition/fetch-competitions.mjs --only=thirdplayer,huaweicloud,gitcode,manual`，减少一次无效请求。
+自动化工作流默认每天运行两次（UTC 01:17 / 13:17，即北京时间 09:17 / 21:17）。若 HarmonyOS 长期未适配，可把定时任务改为 `node tools/competition/fetch-competitions.mjs --only=thirdplayer,huaweicloud,gitcode,manual`，减少一次无效请求。
+
+### 降级发布策略
+
+- 单个来源抓取失败时**不再中断部署**，而是回退到 `.cache/competition/` 下的上一次缓存，并在 `sources[].status` 中标记为 `cached`、写入 `cachedAt`。
+- 三个主来源（`thirdplayer` / `huaweicloud` / `gitcode`）中任意一个不是 `ok`，数据文件里会写入 `degraded: true` 与 `degradedSources`。
+- 页面据此在数据来源下方显示黄色提示条，列出缺失/回退缓存的来源与缓存时间，并注明本次数据时间；页脚固定显示“数据更新于 …（北京时间）”。
+- 只有**一条数据都没有**时 workflow 才会失败，避免把空白页面发布出去。
 
 ---
 

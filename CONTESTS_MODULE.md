@@ -138,19 +138,19 @@ GitHub Actions workflow：
 .github/workflows/deploy.yml
 ```
 
-每天 01:17 UTC（北京时间 09:17）执行：
+每天两次（UTC 01:17 / 13:17，北京时间 09:17 / 21:17）执行：
 
 ```text
 npm install
 → npm run competition:fetch
-→ 校验综合赛事来源
+→ 检查综合赛事数据（允许降级）
 → npm run contests:fetch
-→ 校验四个比赛平台
+→ 检查四个比赛平台数据（允许降级）
 → npm run build:static
 → 部署到 master
 ```
 
-四个平台任意一个抓取失败，workflow 会中止，避免用不完整数据覆盖线上。
+单个平台抓取失败不再中止部署：会回退到 `.cache/contests/` 的上一次缓存（`sources[].status = cached`），数据文件写入 `degraded: true` 与 `degradedSources`，页面在平台筛选下显示黄色提示条并标注本次数据时间；只有所有平台都拿不到任何一条数据时 workflow 才失败。
 
 也可以在 GitHub Actions 页面手动运行 `Build and deploy blog`。
 

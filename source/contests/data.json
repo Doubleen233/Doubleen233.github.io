@@ -1,7 +1,9 @@
 {
-  "updatedAt": "2026-11-28T05:46:17.606Z",
+  "updatedAt": "2026-11-29T06:09:34.525Z",
   "generatedBy": "tools/contests/fetch-contests.mjs",
   "timezone": "Asia/Shanghai",
+  "degraded": false,
+  "degradedSources": [],
   "sources": [
     {
       "id": "codeforces",

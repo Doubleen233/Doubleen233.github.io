@@ -37,6 +37,7 @@
     </header>
 
     <div class="cp-sources" id="cp-sources" aria-label="数据来源"></div>
+    <div class="cp-notice" id="cp-notice" role="status" hidden></div>
 
     <div class="cp-viewbar">
       <div class="cp-tabs" role="tablist" aria-label="视图切换">
@@ -155,6 +156,7 @@
     </section>
 
     <footer class="cp-page-foot">
+      <p class="cp-data-stamp" id="cp-data-stamp"></p>
       <p><i class="fa fa-database" aria-hidden="true"></i> 数据由构建期脚本聚合，页面加载后不再发起跨域抓取。人工录入仅保存在当前浏览器 localStorage。</p>
       <p>华为云与 GitCode 数据来自官方页面接口；HarmonyOS 来源暂未自动适配，当前使用人工收录。赛事时间与奖项请以主办方官网为准；标记“待核验”的条目来自人工收录。</p>
     </footer>

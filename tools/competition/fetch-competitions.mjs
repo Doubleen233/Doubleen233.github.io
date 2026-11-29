@@ -54,6 +54,9 @@ const SOURCES = {
   }
 };
 
+// 这几个来源缺失或回退缓存时视为“降级发布”，需要在页面上明确提示。
+const PRIMARY_SOURCE_IDS = ['thirdplayer', 'huaweicloud', 'gitcode'];
+
 const args = new Set(process.argv.slice(2));
 const OFFLINE = args.has('--offline');
 const DRY_RUN = args.has('--dry-run');
@@ -79,6 +82,45 @@ async function readText(file) {
 async function writeJson(file, value) {
   await ensureDir(path.dirname(file));
   await fs.writeFile(file, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+}
+
+/** 缓存文件最后写入时间，用于在页面上标注“缓存截至何时”。 */
+async function cacheMtime(file) {
+  try {
+    const stat = await fs.stat(file);
+    return stat.mtime.toISOString();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * 读取上一次构建提交进仓库的数据文件，作为“本机/CI 都没有抓取缓存”时的兜底。
+ * CI 每次都是干净 checkout，.cache 不在仓库里，所以这里保证降级时仍能沿用上次的赛事条目。
+ */
+async function loadSnapshot(sourceId) {
+  const text = await readText(path.join(DATA_DIR, 'competitions.json'));
+  if (!text) return null;
+  try {
+    const data = JSON.parse(text);
+    const items = (data.items || []).filter((item) => item.source === sourceId);
+    if (!items.length) return null;
+    return { items, cachedAt: data.updatedAt || '' };
+  } catch {
+    return null;
+  }
+}
+
+/** 读取 JSON 缓存，返回解析后的数组副本。 */
+async function readCachedList(file) {
+  const text = await readText(file);
+  if (!text) return null;
+  try {
+    const list = JSON.parse(text);
+    return Array.isArray(list) ? list : null;
+  } catch {
+    return null;
+  }
 }
 
 async function request(url, options = {}) {
@@ -368,6 +410,7 @@ async function fetchThirdplayer() {
   const cacheFile = path.join(CACHE_DIR, 'thirdplayer-data.js');
   let text = null;
   let fromCache = false;
+  let cacheReason = '';
 
   if (!OFFLINE) {
     try {
@@ -384,11 +427,13 @@ async function fetchThirdplayer() {
       if (!cached) throw error;
       text = cached;
       fromCache = true;
+      cacheReason = `网络抓取失败（${error.message}），使用缓存`;
     }
   } else {
     text = await readText(cacheFile);
     if (!text) throw new Error('离线模式下没有 thirdplayer 缓存');
     fromCache = true;
+    cacheReason = '离线模式，使用本地缓存';
   }
 
   const sandbox = {};
@@ -398,136 +443,120 @@ async function fetchThirdplayer() {
 
   return {
     items: sandbox.competitionData.map(normalizeThirdplayer).filter((item) => item.name),
-    message: fromCache ? '使用本地缓存（未发起网络请求）' : '抓取成功'
+    message: fromCache ? cacheReason : '抓取成功',
+    usedCache: fromCache,
+    cachedAt: fromCache ? await cacheMtime(cacheFile) : ''
   };
 }
 
 async function fetchHuaweicloud() {
   const cacheFile = path.join(CACHE_DIR, 'huaweicloud.json');
   if (OFFLINE) {
-    const cached = await readText(cacheFile);
-    if (!cached) throw new Error('离线模式下没有华为云缓存');
-    const list = JSON.parse(cached);
-    return { items: list.map(normalizeHuaweicloud).filter((item) => item.name), message: '使用本地缓存' };
+    const list = await readCachedList(cacheFile);
+    if (!list) throw new Error('离线模式下没有华为云缓存');
+    return {
+      items: list.map(normalizeHuaweicloud).filter((item) => item.name),
+      message: '离线模式，使用本地缓存',
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
   }
 
-  // 华为云大赛列表页使用的公开接口。参数来自页面自身的请求：
-  // statuses: 0=进行中, 1=未开始, 2=已结束；offset 从 1 开始。
-  const basePayload = {
-    category_id: SOURCES.huaweicloud.categoryId,
-    track_id: '',
-    technology_id: '',
-    name: ''
-  };
-  const requests = [
-    { statuses: '0', limit: 100, offset: 1 },
-    { statuses: '1', limit: 100, offset: 1 },
-    { statuses: '2', limit: 20, offset: 1 }
-  ];
-  const rawItems = [];
-  for (const params of requests) {
-    const res = await request(SOURCES.huaweicloud.api, {
-      method: 'POST',
-      body: JSON.stringify({ ...basePayload, ...params }),
-      headers: {
-        'content-type': 'application/json;charset=UTF-8',
-        origin: 'https://competition.huaweicloud.com',
-        referer: 'https://competition.huaweicloud.com/competition/list',
-        accept: 'application/json'
+  try {
+    // 华为云大赛列表页使用的公开接口。参数来自页面自身的请求：
+    // statuses: 0=进行中, 1=未开始, 2=已结束；offset 从 1 开始。
+    const basePayload = {
+      category_id: SOURCES.huaweicloud.categoryId,
+      track_id: '',
+      technology_id: '',
+      name: ''
+    };
+    const requests = [
+      { statuses: '0', limit: 100, offset: 1 },
+      { statuses: '1', limit: 100, offset: 1 },
+      { statuses: '2', limit: 20, offset: 1 }
+    ];
+    const rawItems = [];
+    for (const params of requests) {
+      const res = await request(SOURCES.huaweicloud.api, {
+        method: 'POST',
+        body: JSON.stringify({ ...basePayload, ...params }),
+        headers: {
+          'content-type': 'application/json;charset=UTF-8',
+          origin: 'https://competition.huaweicloud.com',
+          referer: 'https://competition.huaweicloud.com/competition/list',
+          accept: 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      let json;
+      try {
+        json = JSON.parse(res.text);
+      } catch {
+        throw new Error('接口返回非 JSON（可能被网关或风控拦截）');
       }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    let json;
-    try {
-      json = JSON.parse(res.text);
-    } catch {
-      throw new Error('接口返回非 JSON（可能被网关或风控拦截）');
+      if (json.error_code || json.error_msg) {
+        throw new Error(`${json.error_code || 'API'} ${json.error_msg || '接口报错'}`);
+      }
+      if (!Array.isArray(json.results)) throw new Error('响应中未找到赛事列表');
+      rawItems.push(...json.results);
     }
-    if (json.error_code || json.error_msg) {
-      throw new Error(`${json.error_code || 'API'} ${json.error_msg || '接口报错'}`);
-    }
-    if (!Array.isArray(json.results)) throw new Error('响应中未找到赛事列表');
-    rawItems.push(...json.results);
-  }
 
-  const seen = new Set();
-  const list = rawItems.filter((item) => {
-    const key = String(item.competition_id || item.url_id || item.title);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  await ensureDir(CACHE_DIR);
-  await fs.writeFile(cacheFile, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
-  const items = list.map(normalizeHuaweicloud).filter((item) => item.name);
-  return { items, message: `抓取成功（${items.length} 条）` };
+    const seen = new Set();
+    const list = rawItems.filter((item) => {
+      const key = String(item.competition_id || item.url_id || item.title);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    await ensureDir(CACHE_DIR);
+    await fs.writeFile(cacheFile, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
+    const items = list.map(normalizeHuaweicloud).filter((item) => item.name);
+    return { items, message: `抓取成功（${items.length} 条）` };
+  } catch (error) {
+    const list = await readCachedList(cacheFile);
+    if (!list) throw error;
+    return {
+      items: list.map(normalizeHuaweicloud).filter((item) => item.name),
+      message: `网络抓取失败（${error.message}），使用缓存`,
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
+  }
 }
 
 async function fetchHarmonyOS() {
   const cacheFile = path.join(CACHE_DIR, 'harmonyos.json');
   if (OFFLINE) {
-    const cached = await readText(cacheFile);
-    if (!cached) throw new Error('离线模式下没有 HarmonyOS 缓存');
-    const list = JSON.parse(cached);
-    return { items: list.map((item) => normalizeGeneric(item, 'harmonyos')), message: '使用本地缓存' };
+    const list = await readCachedList(cacheFile);
+    if (!list) throw new Error('离线模式下没有 HarmonyOS 缓存');
+    return {
+      items: list.map((item) => normalizeGeneric(item, 'harmonyos')),
+      message: '离线模式，使用本地缓存',
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
   }
 
-  const payload = {
-    belong: 1,
-    count: 50,
-    displayChannel: [1, 3],
-    language: 'cn',
-    orderBy: 'desc',
-    pagestart: 1,
-    status: 0,
-    type: '5',
-    digixType: '0'
-  };
-  const res = await request(SOURCES.harmonyos.api, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    headers: {
-      'content-type': 'application/json;charset=UTF-8',
-      origin: 'https://developer.huawei.com',
-      referer: SOURCES.harmonyos.url
-    }
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  let json;
   try {
-    json = JSON.parse(res.text);
-  } catch {
-    throw new Error('接口返回非 JSON（可能需要浏览器环境 / 风控 Cookie）');
-  }
-  const list = findCompetitionArray(json);
-  if (!list) {
-    throw new Error('接口可访问，但字段为 activityStartTime/signStartTime/activityURL，通用解析器尚未适配；已使用人工收录');
-  }
-  await ensureDir(CACHE_DIR);
-  await fs.writeFile(cacheFile, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
-  return { items: list.map((item) => normalizeGeneric(item, 'harmonyos')), message: `抓取成功（${list.length} 条）` };
-}
-
-async function fetchGitcode() {
-  const cacheFile = path.join(CACHE_DIR, 'gitcode.json');
-  if (OFFLINE) {
-    const cached = await readText(cacheFile);
-    if (!cached) throw new Error('离线模式下没有 GitCode 缓存');
-    const list = JSON.parse(cached);
-    return { items: list.map(normalizeGitcode).filter((item) => item.name), message: '使用本地缓存' };
-  }
-
-  // GitCode 赛事页是 Next.js App Router，HTML 只有骨架屏；
-  // 实际列表来自页面自身调用的 /aihub/api/v1/activity/page。
-  const perPage = 100;
-  const rawItems = [];
-  let total = Infinity;
-  for (let page = 1; page <= 10 && rawItems.length < total; page += 1) {
-    const res = await request(`${SOURCES.gitcode.api}?page=${page}&per_page=${perPage}`, {
+    const payload = {
+      belong: 1,
+      count: 50,
+      displayChannel: [1, 3],
+      language: 'cn',
+      orderBy: 'desc',
+      pagestart: 1,
+      status: 0,
+      type: '5',
+      digixType: '0'
+    };
+    const res = await request(SOURCES.harmonyos.api, {
+      method: 'POST',
+      body: JSON.stringify(payload),
       headers: {
-        accept: 'application/json',
-        origin: SOURCES.gitcode.url,
-        referer: `${SOURCES.gitcode.url}/`
+        'content-type': 'application/json;charset=UTF-8',
+        origin: 'https://developer.huawei.com',
+        referer: SOURCES.harmonyos.url
       }
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -535,39 +564,102 @@ async function fetchGitcode() {
     try {
       json = JSON.parse(res.text);
     } catch {
-      throw new Error('接口返回非 JSON');
+      throw new Error('接口返回非 JSON（可能需要浏览器环境 / 风控 Cookie）');
     }
-    const content = Array.isArray(json.content) ? json.content : [];
-    total = Number(json.total) || content.length;
-    rawItems.push(...content);
-    if (!content.length) break;
+    const list = findCompetitionArray(json);
+    if (!list) {
+      throw new Error('接口可访问，但字段为 activityStartTime/signStartTime/activityURL，通用解析器尚未适配；已使用人工收录');
+    }
+    await ensureDir(CACHE_DIR);
+    await fs.writeFile(cacheFile, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
+    return { items: list.map((item) => normalizeGeneric(item, 'harmonyos')), message: `抓取成功（${list.length} 条）` };
+  } catch (error) {
+    const list = await readCachedList(cacheFile);
+    if (!list) throw error;
+    return {
+      items: list.map((item) => normalizeGeneric(item, 'harmonyos')),
+      message: `使用缓存（${error.message}）`,
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
+  }
+}
+
+async function fetchGitcode() {
+  const cacheFile = path.join(CACHE_DIR, 'gitcode.json');
+  if (OFFLINE) {
+    const list = await readCachedList(cacheFile);
+    if (!list) throw new Error('离线模式下没有 GitCode 缓存');
+    return {
+      items: list.map(normalizeGitcode).filter((item) => item.name),
+      message: '离线模式，使用本地缓存',
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
   }
 
-  // 保留进行中/待开始，以及最近 90 天结束的赛事，避免把多年历史数据全部塞进页面。
-  const cutoff = Date.now() - 90 * 86400000;
-  const candidate = rawItems.filter((raw) => {
-    if (raw.is_hide === 1 || raw.is_hide === true) return false;
-    if (String(raw.publish_status) !== '1') return false;
-    const status = String(raw.activity_status || '');
-    if (status === 'judging') return true;
-    if (status === 'completed') {
-      const end = toDateString(raw.activity_end_time);
-      return end ? new Date(`${end}T00:00:00Z`).getTime() >= cutoff : false;
+  try {
+    // GitCode 赛事页是 Next.js App Router，HTML 只有骨架屏；
+    // 实际列表来自页面自身调用的 /aihub/api/v1/activity/page。
+    const perPage = 100;
+    const rawItems = [];
+    let total = Infinity;
+    for (let page = 1; page <= 10 && rawItems.length < total; page += 1) {
+      const res = await request(`${SOURCES.gitcode.api}?page=${page}&per_page=${perPage}`, {
+        headers: {
+          accept: 'application/json',
+          origin: SOURCES.gitcode.url,
+          referer: `${SOURCES.gitcode.url}/`
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      let json;
+      try {
+        json = JSON.parse(res.text);
+      } catch {
+        throw new Error('接口返回非 JSON');
+      }
+      const content = Array.isArray(json.content) ? json.content : [];
+      total = Number(json.total) || content.length;
+      rawItems.push(...content);
+      if (!content.length) break;
     }
-    return status === 'unstart' || status === 'published';
-  });
 
-  const seen = new Set();
-  const list = candidate.filter((item) => {
-    const key = String(item.activity_id || item.id || item.activity_name);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  await ensureDir(CACHE_DIR);
-  await fs.writeFile(cacheFile, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
-  const items = list.map(normalizeGitcode).filter((item) => item.name);
-  return { items, message: `抓取成功（${items.length} 条）` };
+    // 保留进行中/待开始，以及最近 90 天结束的赛事，避免把多年历史数据全部塞进页面。
+    const cutoff = Date.now() - 90 * 86400000;
+    const candidate = rawItems.filter((raw) => {
+      if (raw.is_hide === 1 || raw.is_hide === true) return false;
+      if (String(raw.publish_status) !== '1') return false;
+      const status = String(raw.activity_status || '');
+      if (status === 'judging') return true;
+      if (status === 'completed') {
+        const end = toDateString(raw.activity_end_time);
+        return end ? new Date(`${end}T00:00:00Z`).getTime() >= cutoff : false;
+      }
+      return status === 'unstart' || status === 'published';
+    });
+
+    const seen = new Set();
+    const list = candidate.filter((item) => {
+      const key = String(item.activity_id || item.id || item.activity_name);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    await ensureDir(CACHE_DIR);
+    await fs.writeFile(cacheFile, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
+    const items = list.map(normalizeGitcode).filter((item) => item.name);
+    return { items, message: `抓取成功（${items.length} 条）` };
+  } catch (error) {
+    const list = await readCachedList(cacheFile);
+    if (!list) throw error;
+    return {
+      items: list.map(normalizeGitcode).filter((item) => item.name),
+      message: `网络抓取失败（${error.message}），使用缓存`,
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
+  }
 }
 
 async function loadManual() {
@@ -625,25 +717,43 @@ async function main() {
     try {
       const result = await job();
       all.push(...result.items);
+      const usedCache = result.usedCache === true;
       sources.push({
         id,
         name: source.name,
         url: source.url,
-        status: 'ok',
+        status: usedCache ? 'cached' : 'ok',
         count: result.items.length,
-        message: result.message
+        message: result.message,
+        ...(usedCache ? { cachedAt: result.cachedAt || '' } : {})
       });
-      console.log(`[ok] ${id}: ${result.items.length} 条 - ${result.message}`);
+      console.log(`[${usedCache ? 'cache' : 'ok'}] ${id}: ${result.items.length} 条 - ${result.message}`);
     } catch (error) {
-      sources.push({
-        id,
-        name: source.name,
-        url: source.url,
-        status: 'failed',
-        count: 0,
-        message: String(error.message || error)
-      });
-      console.warn(`[warn] ${id}: ${error.message || error}`);
+      // 只对主来源做“沿用上次构建数据”兜底；HarmonyOS 长期走人工收录，不算降级。
+      const snapshot = PRIMARY_SOURCE_IDS.includes(id) ? await loadSnapshot(id) : null;
+      if (snapshot) {
+        all.push(...snapshot.items);
+        sources.push({
+          id,
+          name: source.name,
+          url: source.url,
+          status: 'cached',
+          count: snapshot.items.length,
+          message: `抓取失败（${error.message || error}），沿用上次构建数据`,
+          cachedAt: snapshot.cachedAt
+        });
+        console.warn(`[cache] ${id}: 抓取失败，沿用上次构建数据 ${snapshot.items.length} 条`);
+      } else {
+        sources.push({
+          id,
+          name: source.name,
+          url: source.url,
+          status: 'failed',
+          count: 0,
+          message: String(error.message || error)
+        });
+        console.warn(`[warn] ${id}: ${error.message || error}`);
+      }
     }
   }
 
@@ -698,12 +808,34 @@ async function main() {
     source.count = items.filter((item) => item.source === source.id).length;
   }
 
+  // 主数据源如果不是“本次真实抓取成功”，就视为降级发布：
+  // 页面会显示提示条与各来源的实际状态，但仍然发布，不阻塞部署。
+  const degradedSources = sources
+    .filter((source) => PRIMARY_SOURCE_IDS.includes(source.id) && source.status !== 'ok')
+    .map((source) => ({
+      id: source.id,
+      name: source.name,
+      status: source.status,
+      message: source.message,
+      cachedAt: source.cachedAt || ''
+    }));
+
   const output = {
     updatedAt: startedAt.toISOString(),
     generatedBy: 'tools/competition/fetch-competitions.mjs',
+    degraded: degradedSources.length > 0,
+    degradedSources,
     sources,
     items
   };
+
+  if (degradedSources.length) {
+    console.warn(
+      `[degraded] 降级发布：${degradedSources
+        .map((source) => `${source.id}(${source.status === 'cached' ? '缓存' : '失败'})`)
+        .join('、')}`
+    );
+  }
 
   if (DRY_RUN) {
     console.log(`[dry-run] 共 ${items.length} 条，未写入文件。`);
