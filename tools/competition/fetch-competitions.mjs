@@ -51,6 +51,14 @@ const SOURCES = {
     name: 'GitCode 赛事平台',
     url: 'https://competition.gitcode.com/',
     api: 'https://web-api.gitcode.com/aihub/api/v1/activity/page'
+  },
+  jingsaitongzhi: {
+    name: '竞赛通知网',
+    url: 'https://jingsaitongzhi.com/competitions',
+    // 目录是 Next.js 服务端渲染，18 条/页，只有 ?page=N 可控；
+    // robots.txt 允许 page 参数（只禁 q/sort/status/catalog），因此按页顺序抓取。
+    pageParam: '?page=',
+    maxPages: 8
   }
 };
 
@@ -372,6 +380,103 @@ function normalizeGeneric(raw, sourceId) {
   };
 }
 
+/* ------------------------------------------------------------------
+ * 竞赛通知网（jingsaitongzhi.com）
+ * 页面是 Next.js 服务端渲染，目录列表直接写在 HTML 里，没有公开 JSON 接口，
+ * 因此按 ?page=N 抓取 HTML，再用结构化选择器提取卡片。
+ * ------------------------------------------------------------------ */
+
+function decodeEntities(value) {
+  return String(value || '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+/** 去掉标签、React 注释（<!-- -->）与“可辅导”等商业化角标，只留纯文本。 */
+function stripHtml(value) {
+  return decodeEntities(
+    String(value || '')
+      .replace(/<svg[\s\S]*?<\/svg>/g, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<span[^>]*competition-coaching-badge[^>]*>[\s\S]*?<\/span>/g, '')
+      .replace(/<[^>]+>/g, '')
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseJingsaitongzhiList(html) {
+  const text = String(html || '');
+  const start = text.indexOf('<ul class="competition-list"');
+  if (start < 0) return [];
+  const end = text.indexOf('</ul>', start);
+  const segment = text.slice(start, end < 0 ? text.length : end);
+
+  return segment
+    .split('<li>')
+    .slice(1)
+    .map((raw) => {
+      const href = (/href="([^"]+)"/.exec(raw) || [])[1] || '';
+      const name = stripHtml((/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(raw) || [])[1] || '');
+      const tags = [...raw.matchAll(/<div class="tag-list">([\s\S]*?)<\/div>/g)]
+        .flatMap((block) =>
+          [...block[1].matchAll(/<span[^>]*>([\s\S]*?)<\/span>/g)].map((span) => stripHtml(span[1]))
+        )
+        .filter(Boolean);
+      const meta = stripHtml((/<div class="competition-card-meta">([\s\S]*?)<\/div>/.exec(raw) || [])[1] || '');
+      const status = stripHtml((/<span class="status-text[^"]*">([\s\S]*?)<\/span>/.exec(raw) || [])[1] || '');
+      const slug = href.split('/').filter(Boolean).pop() || '';
+      return { slug, href, name, tags, meta, status };
+    })
+    .filter((row) => row.name && row.slug);
+}
+
+/** 把站点的学科标签映射到本页已有的 type 词表，避免出现一堆无法筛选的新类型。 */
+function jstType(tags, name) {
+  const text = `${name} ${(tags || []).join(' ')}`;
+  if (/数学建模|数模|建模/.test(text)) return '数模';
+  // 用 \bAI\b 而不是裸 AI，避免把 RAICOM 之类的英文缩写误判成 AI 赛道。
+  if (/程序设计|算法|软件|计算机|信息安全|网络安全|编程|大数据|云计算|人工智能|\bAI\b/i.test(text)) return 'AI / 应用开发';
+  if (/英语|外语|语言|演讲|写作|翻译|跨文化/.test(text)) return '英语';
+  if (/电子|电气|自动化|机械|材料|仪器|机器人|嵌入式|芯片|集成|通信|航空|车辆/.test(text)) return '硬件与嵌入式';
+  if (/艺术设计|设计|广告|数字艺术|视觉|美术|产品造型/.test(text)) return '设计';
+  if (/创新创业|创业|创意|大创|商业|经济|管理|金融|财会|物流|供应链|市场调查|统计/.test(text)) return '创新创业';
+  return '综合';
+}
+
+function normalizeJingsaitongzhi(raw) {
+  const name = String(raw.name || '').trim();
+  // 卡片形如 “2026/09/25 截止 报名已截止”，只取带“截止”的那一个日期，
+  // “2026年10月—2027年4月进行中”这类区间描述不当作报名截止。
+  const deadline = /(\d{4})[/-](\d{1,2})[/-](\d{1,2})\s*截止/.exec(raw.meta || '');
+  const tags = (raw.tags || []).slice(0, 6);
+  return {
+    id: `jst-${raw.slug}`,
+    name,
+    // 目录卡片不提供主办方，详情页才有；这里不猜测，统一标为未知。
+    organizer: '未知',
+    level: inferLevel(name, tags.join(' ')),
+    type: jstType(tags, name),
+    tags,
+    registrationStart: '',
+    registrationEnd: deadline ? `${deadline[1]}-${pad(deadline[2])}-${pad(deadline[3])}` : '',
+    competitionStart: '',
+    competitionEnd: '',
+    prize: '以官网公布为准',
+    url: `${SOURCES.jingsaitongzhi.url}/${raw.slug}`,
+    participants: '',
+    source: 'jingsaitongzhi',
+    sourceName: SOURCES.jingsaitongzhi.name,
+    sourceUrl: SOURCES.jingsaitongzhi.url,
+    verified: true,
+    note: ''
+  };
+}
+
 /** 在任意 JSON 结构中寻找“看起来像赛事”的数组，作为接口字段变化时的兜底。 */
 function findCompetitionArray(node, depth = 0) {
   if (!node || depth > 6) return null;
@@ -662,6 +767,61 @@ async function fetchGitcode() {
   }
 }
 
+async function fetchJingsaitongzhi() {
+  const cacheFile = path.join(CACHE_DIR, 'jingsaitongzhi.json');
+  const source = SOURCES.jingsaitongzhi;
+  const toItems = (list) => list.map(normalizeJingsaitongzhi).filter((item) => item.name);
+
+  if (OFFLINE) {
+    const list = await readCachedList(cacheFile);
+    if (!list) throw new Error('离线模式下没有竞赛通知网缓存');
+    return {
+      items: toItems(list),
+      message: '离线模式，使用本地缓存',
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
+  }
+
+  try {
+    const rows = [];
+    const seen = new Set();
+    let pages = 0;
+    for (let page = 1; page <= source.maxPages; page += 1) {
+      // 逐页串行 + 间隔，单次构建最多 8 个请求，不给源站压力。
+      if (page > 1) await new Promise((resolve) => setTimeout(resolve, 400));
+      const url = page === 1 ? source.url : `${source.url}${source.pageParam}${page}`;
+      const res = await request(url, { headers: { accept: 'text/html,application/xhtml+xml' } });
+      // 超过末页时站点返回 404，说明列表已经翻完，属于正常结束。
+      if (res.status === 404) break;
+      if (!res.ok) throw new Error(`HTTP ${res.status}（第 ${page} 页）`);
+      const pageRows = parseJingsaitongzhiList(res.text);
+      if (!pageRows.length) break;
+      pages += 1;
+      for (const row of pageRows) {
+        if (seen.has(row.slug)) continue;
+        seen.add(row.slug);
+        rows.push(row);
+      }
+    }
+    if (!rows.length) throw new Error('目录页未解析到赛事项（页面结构可能已改版）');
+
+    await ensureDir(CACHE_DIR);
+    await fs.writeFile(cacheFile, `${JSON.stringify(rows, null, 2)}\n`, 'utf8');
+    const items = toItems(rows);
+    return { items, message: `抓取成功（${pages} 页 / ${items.length} 条，其中 ${items.filter((i) => i.registrationEnd).length} 条有截止日期）` };
+  } catch (error) {
+    const list = await readCachedList(cacheFile);
+    if (!list) throw error;
+    return {
+      items: toItems(list),
+      message: `网络抓取失败（${error.message}），使用缓存`,
+      usedCache: true,
+      cachedAt: await cacheMtime(cacheFile)
+    };
+  }
+}
+
 async function loadManual() {
   const text = await readText(MANUAL_FILE);
   if (!text) return { items: [], message: '未找到 manual.json' };
@@ -691,12 +851,71 @@ function isOtherCampusInternal(item) {
   return OTHER_SCHOOL_ABBRS.some((abbr) => name.includes(abbr));
 }
 
+// 跨来源同名判定：先去掉商业化角标、括号里的英文缩写、年份、届次与标点，
+// 再做「整名相同 → 别名相同 → 核心词相同」三级匹配。只用相似度阈值会误杀
+// （例如「中青杯数学建模」和「全国大学生数学建模」相似度 0.87 但是两个赛事），
+// 所以这里用词元规则而不是 Dice 距离。
+const NAME_BADGE_RE = /可辅导|项目可辅导|部分赛项可辅导|过程装备可辅导|可咨询|可报名|官方认证/g;
+const NAME_GENERIC_TOKENS = [
+  '大学生', '全国', '中国', '高校', '高等学校', '国际', '全球', '学生', '研究生',
+  '职业院校', '本科院校', '职业', '技术', '技能', '竞赛', '大赛', '挑战赛', '比赛',
+  '年度', '年', '届', '杯', '赛', '创新创业', '创新', '创意', '创业', '设计',
+  '实践', '能力'
+];
+// 改名或一句话两种叫法的赛事，显式列出，避免靠字面误判。
+const NAME_ALIASES = [
+  { re: /中国国际大学生创新大赛|互联网\+?大学生创新创业大赛/, key: '互联网大学生创新创业大赛' },
+  { re: /挑战杯.*课外学术科技作品/, key: '挑战杯课外学术科技作品竞赛' }
+];
+
+// 括号里的内容是「赛道/赛区」这类变体时要保留，否则（高校专场）（开发者专场）
+// 会被合并成同一条；只有英文缩写（CUMCM/MCM/ICM）和中文别名（大广赛）才剥离。
+const NAME_VARIANT_RE = /专场|赛区|分站|组别|赛道|初赛|复赛|决赛|选拔|区域|省赛|国赛|站$|组$/;
+
+function stripAliasParens(text) {
+  return String(text || '').replace(/[（(]([^)）]*)[)）]/g, (full, inner) => {
+    const value = String(inner || '').trim();
+    if (!value) return '';
+    if (/^[A-Za-z0-9\s/·+&-]+$/.test(value)) return '';
+    if (NAME_VARIANT_RE.test(value)) return full;
+    return '';
+  });
+}
+
+function nameKey(name) {
+  return stripAliasParens(String(name || '').replace(NAME_BADGE_RE, ''))
+    .replace(/第[一二三四五六七八九十百\d]+届/g, '')
+    .replace(/20\d{2}年?/g, '')
+    .replace(/[\s·—\-_/、,，.。'"“”‘’!！?？:：;；+＋]/g, '')
+    .toLowerCase();
+}
+
+function nameAliasKey(name) {
+  const key = nameKey(name);
+  const hit = NAME_ALIASES.find((alias) => alias.re.test(key));
+  return hit ? hit.key : '';
+}
+
+function nameCoreKey(name) {
+  let key = nameKey(name);
+  for (const token of NAME_GENERIC_TOKENS) key = key.split(token).join('');
+  return key;
+}
+
 function dedupe(items) {
   const seen = new Set();
+  const seenCore = new Set();
   return items.filter((item) => {
-    const key = item.name.replace(/[\s·—\-_()（）【】\[\]「」“”"']/g, '').toLowerCase();
-    if (!key || seen.has(key)) return false;
+    const key = nameAliasKey(item.name) || nameKey(item.name);
+    if (!key) return false;
+    if (seen.has(key)) return false;
+
+    // 核心词至少 4 个字才参与比较：3 字以内（如「计算机」）容易把不同赛事判成同一个。
+    const core = nameCoreKey(item.name);
+    if (core.length >= 4 && seenCore.has(core)) return false;
+
     seen.add(key);
+    if (core.length >= 4) seenCore.add(core);
     return true;
   });
 }
@@ -711,6 +930,8 @@ async function main() {
   if (enabled('huaweicloud')) jobs.push(['huaweicloud', fetchHuaweicloud]);
   if (enabled('harmonyos')) jobs.push(['harmonyos', fetchHarmonyOS]);
   if (enabled('gitcode')) jobs.push(['gitcode', fetchGitcode]);
+  // 竞赛通知网放在最后：它只有名称/标签/截止日期，重复时让信息更全的来源优先。
+  if (enabled('jingsaitongzhi')) jobs.push(['jingsaitongzhi', fetchJingsaitongzhi]);
 
   for (const [id, job] of jobs) {
     const source = SOURCES[id];

@@ -74,7 +74,7 @@
 │  │  └─ manual.json              # 人工兜底数据（当前主要是 HarmonyOS）
 │  ├─ compat-util-isdate.cjs      # Node.js 23+ 的 util.isDate 兼容垫片
 │  └─ build-static.cjs            # Node.js 23+ 下绕过 Hexo 3.9 零字节输出的静态构建脚本
-├─ .cache/competition/            # 抓取缓存（thirdplayer / 华为云 / GitCode），离线时兜底
+├─ .cache/competition/            # 抓取缓存（thirdplayer / 华为云 / GitCode / 竞赛通知网），离线时兜底
 └─ .github/workflows/
    └─ update-competitions.yml     # 可选的每日数据刷新工作流
 ```
@@ -89,7 +89,7 @@ layout: competition
 title: 赛事聚合
 comments: false
 date: '2026-11-27 09:00:00'
-keywords: 竞赛,赛事,报名,日历,HarmonyOS,华为云,GitCode
+keywords: 竞赛,赛事,报名,日历,HarmonyOS,华为云,GitCode,竞赛通知网
 description: 聚合公开渠道的编程、AI、创新创业等赛事信息，支持列表与日历视图、条件筛选和报名截止提醒。
 ---
 ```
@@ -204,7 +204,7 @@ menu:
 
 | 字段 | 说明 |
 | --- | --- |
-| `id` | 唯一标识。第三方数据使用 `tp-*`，GitCode 使用 `gitcode-*`，华为云使用 `huaweicloud-*`，人工数据使用自定义 id。 |
+| `id` | 唯一标识。第三方数据使用 `tp-*`，GitCode 使用 `gitcode-*`，华为云使用 `huaweicloud-*`，竞赛通知网使用 `jst-*`（slug 来自详情页路径），人工数据使用自定义 id。 |
 | `name` | 赛事名称。 |
 | `organizer` | 主办方。 |
 | `level` | 级别。常用值：国际级、国家级、省级、校级、企业级、其他。 |
@@ -217,7 +217,7 @@ menu:
 | `prize` | 奖金 / 奖励说明。 |
 | `url` | 官方详情页。 |
 | `participants` | 报名人数或面向人群，可为空。 |
-| `source` | 数据来源 id：`thirdplayer`、`huaweicloud`、`harmonyos`、`gitcode`。 |
+| `source` | 数据来源 id：`thirdplayer`、`huaweicloud`、`harmonyos`、`gitcode`、`jingsaitongzhi`。 |
 | `sourceName` | 来源显示名称。 |
 | `sourceUrl` | 来源站点首页。 |
 | `verified` | `false` 时卡片显示「待核验」，提示以官网为准。 |
@@ -287,14 +287,14 @@ menu:
 ### 命令
 
 ```bash
-# 完整抓取（第三方 + 华为云 + HarmonyOS + GitCode + 人工数据）
+# 完整抓取（第三方 + 华为云 + HarmonyOS + GitCode + 竞赛通知网 + 人工数据）
 npm run competition:fetch
 
 # 离线模式：只使用 .cache 缓存 + manual.json，不发起网络请求
 npm run competition:fetch:offline
 
 # 只抓取指定来源
-node tools/competition/fetch-competitions.mjs --only=thirdplayer,huaweicloud,gitcode,manual
+node tools/competition/fetch-competitions.mjs --only=thirdplayer,huaweicloud,gitcode,jingsaitongzhi,manual
 
 # 只检查结果，不写文件
 node tools/competition/fetch-competitions.mjs --dry-run
@@ -311,11 +311,15 @@ node tools/competition/fetch-competitions.mjs --dry-run
 
 ### 处理流程
 
-1. 逐个来源发起低频请求：第三方 1 次；华为云按“进行中 / 未开始 / 最近结束”查询 3 次；GitCode 分页请求 1–2 次。失败不重试轰炸。
+1. 逐个来源发起低频请求：第三方 1 次；华为云按“进行中 / 未开始 / 最近结束”查询 3 次；GitCode 分页请求 1–2 次；竞赛通知网按 `?page=N` 串行抓取，最多 8 页、页间隔 400ms。失败不重试轰炸。
 2. 将不同来源的字段归一化为统一 schema。
 3. 读取 `tools/competition/manual.json`；如果某个官方来源本次抓取成功且有数据，则自动跳过该来源的人工兜底条目，避免重复。
 4. 过滤其他高校的校内赛：赛事名称中出现具体大学/学院/学校/职业技术院校，且不是中山大学的，直接排除；`中山大学` / `SYSU` 的校内赛保留。全国/国际/区域性公开赛事不受影响。
-5. 按「赛事名称（去空格/符号）」去重；同名赛事保留先出现的一条。
+5. 跨来源去重，保留先出现的一条（来源顺序：第三方 → 华为云 → HarmonyOS → GitCode → 竞赛通知网），三级判定：
+   - 整名相同：去掉「可辅导」等商业化角标、括号里的英文缩写（CUMCM/MCM）、年份、届次与标点后比较；
+   - 别名相同：显式维护的改名映射，如「中国国际大学生创新大赛」=「互联网+大学生创新创业大赛」、「挑战杯…课外学术科技作品竞赛」；
+   - 核心词相同：再剥掉「全国/中国/大学生/竞赛/大赛/创新/设计」等通用词，剩余核心词 ≥4 字且完全一致才算同一个（避免「中青杯数学建模」被误合并进「全国大学生数学建模」）。
+   - 括号里是「专场/赛区/赛道」这类变体时不剥离，避免把（高校专场）（开发者专场）合成一条。
 6. 按报名截止日从早到晚排序。
 7. 写入两个 JSON 文件，并记录 `updatedAt` 与每个来源的 `status`、`count`、`message`。来源 `count` 会在过滤和去重后回填为最终收录数。
 
@@ -327,6 +331,7 @@ node tools/competition/fetch-competitions.mjs --dry-run
 | 华为云开发者大赛 | `https://developer.huaweicloud.com/competition/list` | POST `https://devdata2.huaweicloud.com/rest/developer/fwdo/rest/developer/servlet/hdcompetitionservice/v1/competition/get-competition-list`，参数含 `category_id`、`statuses`、`limit`、`offset` | 可用。抓取 36 条（进行中 16 条 + 最近结束 20 条），过滤其他高校校内赛后收录 6 条；详情链接为 `developer.huaweicloud.com/competition/information/{url_id}`。 |
 | 华为开发者联盟 · HarmonyOS | `https://developer.huawei.com/consumer/cn/activity/digixActivity/` | 尝试 POST 活动列表接口 | 接口可访问（HTTP 200，`code: "00000"`），但字段为 `activityStartTime` / `signStartTime` / `activityURL`，当前通用解析器未适配；且返回结果混合了课程、论坛、招募等活动，需要按 `activitySubtag` 7/9 筛选。目前仍使用人工收录兜底。 |
 | GitCode 赛事平台 | `https://competition.gitcode.com/` | GET `https://web-api.gitcode.com/aihub/api/v1/activity/page?page=1&per_page=100` | 可用。抓取 43 条（进行中/评审中 + 最近 90 天结束），过滤其他高校校内赛并去重后收录 41 条；级别统一标为企业级；详情链接为 `competition.gitcode.com/competition/{activity_id}/intro`。 |
+| 竞赛通知网 | `https://jingsaitongzhi.com/competitions` | GET 服务端渲染的目录页 `?page=1..7`（18 条/页，共 115 条），解析 `.competition-list` 卡片 | 可用。抓取 115 条，去重后新增 94 条（21 条与已有来源重复已剔除），其中仅 18 条带报名截止日；无 JSON 接口，`robots.txt` 只允许 `page` 参数，故按页串行抓取。卡片去掉「可辅导」角标，主办方字段目录页不提供，统一标为「未知」。 |
 | 人工收录 | `tools/competition/manual.json` | 本地 JSON 合并 | 当前 3 条（HarmonyOS），标记为 `verified: false`，页面显示「待核验」；华为云/GitCode 的 7 条人工兜底数据因官方接口成功而自动跳过。 |
 
 > 原始需求中的 GitCode 短链 `shturl.cc/f8jyqINkrJtTie9A0l0lcOmXEPqxq4WLY` 已无法解析，因此改用 GitCode 赛事平台首页 `https://competition.gitcode.com/` 作为来源入口。若后续拿到有效短链，可在 `manual.json` 中补充对应详情地址。
@@ -336,6 +341,7 @@ node tools/competition/fetch-competitions.mjs --dry-run
 - 第三方数据缓存：`.cache/competition/thirdplayer-data.js`。
 - 华为云缓存：`.cache/competition/huaweicloud.json`（成功抓取时写入）。
 - GitCode 缓存：`.cache/competition/gitcode.json`（成功抓取时写入）。
+- 竞赛通知网缓存：`.cache/competition/jingsaitongzhi.json`（成功抓取时写入原始卡片数组）。
 - HarmonyOS 缓存：`.cache/competition/harmonyos.json`（仅成功抓取时写入）。
 - 在线抓取第三方失败时会自动回退到缓存；`--offline` 模式完全依赖缓存。
 - 如果 CI 环境没有缓存，主来源抓取失败时数据会明显减少，因此 GitHub Actions 工作流会在提交前检查第三方、华为云、GitCode 三个来源是否成功。
