@@ -6506,6 +6506,24 @@ to {
     -moz-background-size:cover;
     background-size:cover
 }
+.itempic.is-missing {
+    background-image:none!important;
+    background-color:#f5f5f5;
+    position:relative
+}
+.itempic.is-missing:after {
+    content:"封面暂不可用";
+    position:absolute;
+    left:0;
+    right:0;
+    top:50%;
+    -webkit-transform:translateY(-50%);
+    transform:translateY(-50%);
+    text-align:center;
+    color:#b5b5b5;
+    font-size:14px;
+    letter-spacing:.1em
+}
 .finish-icon-container {
     font-size:1rem;
     display:-webkit-box;

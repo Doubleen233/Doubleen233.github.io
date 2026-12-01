@@ -15,7 +15,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: Sort
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-02.webp
 ---
 
 ### Splay用来快速排序？？

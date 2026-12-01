@@ -11,7 +11,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: 饲料调配
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-04.webp
 ---
 
 #### 前记：参考 [https://www.luogu.org/blog/Roy/2729tijie](https://www.luogu.org/blog/Roy/2729tijie)

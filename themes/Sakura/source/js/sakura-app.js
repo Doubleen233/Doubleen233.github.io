@@ -74,6 +74,7 @@ mashiro_global.ini = new function () {
     social_share()
     mashiro_global.post_list_show_animation.ini()
     copy_code_block()
+    initBangumiCovers()
     if ($('div').hasClass('poem-wrap')) {
       get_poem('#poem', '#info')
     }
@@ -166,6 +167,44 @@ function injectStyles (rule) {
   }).appendTo('body')
 }
 
+// 本地封面池（themes/Sakura/source/images/cover/），封面加载失败时按原地址哈希兜底，
+// 避免整站所有失效封面都退化成同一张 404 图
+var LOCAL_COVERS = [
+  '/images/cover/cover-01.webp',
+  '/images/cover/cover-02.webp',
+  '/images/cover/cover-03.webp',
+  '/images/cover/cover-04.webp',
+  '/images/cover/cover-05.webp',
+  '/images/cover/cover-06.webp',
+  '/images/cover/cover-07.webp',
+  '/images/cover/cover-08.webp'
+]
+
+function pickLocalCover (seed) {
+  var text = String(seed || '')
+  var hash = 0
+  for (var i = 0; i < text.length; i++) {
+    hash = (hash * 31 + text.charCodeAt(i)) >>> 0
+  }
+  return LOCAL_COVERS[hash % LOCAL_COVERS.length]
+}
+
+// 番组封面用的是 background-image，无法挂 onerror，这里做一次预检，
+// 图片不可用时给卡片加上 is-missing，由 CSS 显示占位而不是纯白一片
+function initBangumiCovers () {
+  $('.bangumi .itempic[data-src]').each(function () {
+    var el = this
+    if (el.dataset.coverChecked) return
+    el.dataset.coverChecked = '1'
+    var url = el.getAttribute('data-src')
+    if (!url) return
+    var probe = new Image()
+    probe.onload = function () { el.classList.remove('is-missing') }
+    probe.onerror = function () { el.classList.add('is-missing') }
+    probe.src = url
+  })
+}
+
 function imgError (ele, type) {
   switch (type) {
     case 1:
@@ -179,8 +218,13 @@ function imgError (ele, type) {
       ele.src = 'https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/other/default_gavatar.jpg'
       break
     case 3:
-
-      ele.src = 'https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/other/image-404.png'
+      if (ele.dataset && ele.dataset.coverFallback) {
+        // 本地图也失败时不再递归替换
+        ele.style.background = '#f3f3f3'
+        break
+      }
+      if (ele.dataset) ele.dataset.coverFallback = '1'
+      ele.src = pickLocalCover(ele.getAttribute('data-src') || ele.src)
       break
     default:
       ele.src = 'https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/other/image-404.png'
@@ -1042,6 +1086,7 @@ var currentFontIsUbuntu = true
 //     }
 // }
 mashiro_global.ini.normalize()
+initBangumiCovers()
 
 var home = location.href,
   s = $('#bgvideo')[0],

@@ -14,7 +14,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: Strling number
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-01.webp
 mathjax: true
 ---
 ## 棋盘覆盖

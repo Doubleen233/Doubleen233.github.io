@@ -10,7 +10,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: Test
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-06.webp
 ---
 
 ![](https://cdn.jsdelivr.net/gh/Doubleen233/CDN@2.0/img/test-picture/001.jpg)

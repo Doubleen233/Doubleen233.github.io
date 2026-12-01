@@ -12,7 +12,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: 莫比乌斯反演前置知识
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-07.webp
 mathjax: true
 ---
 

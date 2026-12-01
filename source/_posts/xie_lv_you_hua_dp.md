@@ -13,7 +13,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: 斜率优化
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-01.webp
 mathjax: true
 ---
 

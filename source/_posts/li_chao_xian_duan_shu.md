@@ -11,7 +11,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: LiChaoTree
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-08.webp
 ---
 
 # 李超线段树学习笔记

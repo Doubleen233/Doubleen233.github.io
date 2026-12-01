@@ -9,7 +9,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: Test
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-02.webp
 mathjax: true
 ---
 # 旅行问题

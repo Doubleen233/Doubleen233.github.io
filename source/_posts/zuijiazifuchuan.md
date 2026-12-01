@@ -12,7 +12,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: 题解
-photos: http://api.mtyqx.cn/api/random.php
+photos: /images/cover/cover-05.webp
 ---
 
 ## 题目描述
