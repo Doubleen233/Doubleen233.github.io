@@ -177,7 +177,11 @@ var LOCAL_COVERS = [
   '/images/cover/cover-05.webp',
   '/images/cover/cover-06.webp',
   '/images/cover/cover-07.webp',
-  '/images/cover/cover-08.webp'
+  '/images/cover/cover-08.webp',
+  '/images/cover/cover-09.webp',
+  '/images/cover/cover-10.webp',
+  '/images/cover/cover-11.webp',
+  '/images/cover/cover-12.webp'
 ]
 
 function pickLocalCover (seed) {

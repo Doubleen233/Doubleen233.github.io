@@ -99,7 +99,7 @@ npm run clean           # 清理 public/
 
 **写文章**：在 `source/_posts/` 新建 Markdown，front-matter 至少要有 `title`、`date`、`categories`、`tags`、`photos`。
 
-`photos` 决定封面。封面统一放在 `themes/Sakura/source/images/cover/`（`cover-01.webp` 到 `cover-08.webp`），写站内路径即可：
+`photos` 决定封面。封面统一放在 `themes/Sakura/source/images/cover/`（`cover-01.webp` 到 `cover-12.webp`，1280px 宽的二次元壁纸），写站内路径即可：
 
 ```yaml
 photos: /images/cover/cover-03.webp

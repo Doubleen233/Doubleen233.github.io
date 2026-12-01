@@ -15,7 +15,7 @@ authorLink: https://doubleen233.github.io
 authorAbout: 菜
 authorDesc: 菜
 description: Sort
-photos: /images/cover/cover-02.webp
+photos: /images/cover/cover-10.webp
 ---
 
 ### Splay用来快速排序？？
