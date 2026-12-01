@@ -138,7 +138,7 @@ GitHub Actions workflow：
 .github/workflows/deploy.yml
 ```
 
-每天一次（UTC 18:00，北京时间次日 02:00）执行：
+每天在凌晨窗口执行（`cron` 登记 UTC 18:00 / 18:45 / 19:30 三次错峰槽位，即北京时间次日 02:00 / 02:45 / 03:30，用于对冲 GitHub 定时器丢事件）：
 
 ```text
 npm install

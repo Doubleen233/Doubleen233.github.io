@@ -4,9 +4,13 @@ on:
   push:
     branches: [source]
   # Note: cron schedules are only registered from the default branch on push events.
-  # One run per day at UTC 18:00 = 02:00 Beijing time (next calendar day).
+  # GitHub's scheduler is best-effort and silently drops slots under load, so the
+  # nightly window is covered by three staggered attempts (02:00 / 02:45 / 03:30 Beijing).
+  # Extra runs are harmless: the job re-fetches and re-deploys unconditionally.
   schedule:
-    - cron: '0 18 * * *'
+    - cron: '0 18 * * *'    # 02:00 Beijing
+    - cron: '45 18 * * *'   # 02:45 Beijing
+    - cron: '30 19 * * *'   # 03:30 Beijing
   workflow_dispatch:
 
 permissions:
