@@ -71,7 +71,7 @@
 ├─ tools/
 │  ├─ competition/
 │  │  ├─ fetch-competitions.mjs   # 抓取 / 聚合 / 去重 / 输出 JSON
-│  │  └─ manual.json              # 人工兜底数据（当前主要是 HarmonyOS）
+│  │  └─ manual.json              # 人工兜底数据（当前为空，条目须带可核验的详情页链接）
 │  ├─ compat-util-isdate.cjs      # Node.js 23+ 的 util.isDate 兼容垫片
 │  └─ build-static.cjs            # Node.js 23+ 下绕过 Hexo 3.9 零字节输出的静态构建脚本
 ├─ .cache/competition/            # 抓取缓存（thirdplayer / 华为云 / GitCode / 竞赛通知网），离线时兜底
@@ -223,7 +223,7 @@ menu:
 | `verified` | `false` 时卡片显示「待核验」，提示以官网为准。 |
 | `note` | 核验提示或补充说明。 |
 
-> 华为云的 `level`、`type` 是推断字段：`level` 主要看赛事名称中的范围词（国际/全球、全国/中国、省赛、大学/学院、企业/公司等），`type` 看名称关键词。GitCode 按站点约定统一标为“企业级”，`type` 按平台分类和名称关键词推断。名称、时间、奖金、报名人数等字段来自官方接口。HarmonyOS 仍是人工兜底数据。
+> 华为云的 `level`、`type` 是推断字段：`level` 主要看赛事名称中的范围词（国际/全球、全国/中国、省赛、大学/学院、企业/公司等），`type` 看名称关键词。GitCode 按站点约定统一标为“企业级”，`type` 按平台分类和名称关键词推断。名称、时间、奖金、报名人数等字段来自官方接口，HarmonyOS 条目同样来自官方活动接口并按赛事名称过滤。
 
 > 华为云的 `registrationStart` 使用平台的活动开始时间，`registrationEnd` 使用页面的倒计时截止时间；GitCode 从 `activity_time_line` 中解析“报名开始/报名截止/比赛开始/比赛结束”。
 
@@ -329,10 +329,10 @@ node tools/competition/fetch-competitions.mjs --dry-run
 | --- | --- | --- | --- |
 | 第三方赛事聚合 | `https://competition.thirdplayer.cn/` | 请求 `https://competition.thirdplayer.cn/data.js`，在 `vm` 沙箱中读取 `competitionData` 数组 | 可用。当前 26 条，是最稳定的数据源。 |
 | 华为云开发者大赛 | `https://developer.huaweicloud.com/competition/list` | POST `https://devdata2.huaweicloud.com/rest/developer/fwdo/rest/developer/servlet/hdcompetitionservice/v1/competition/get-competition-list`，参数含 `category_id`、`statuses`、`limit`、`offset` | 可用。抓取 36 条（进行中 16 条 + 最近结束 20 条），过滤其他高校校内赛后收录 6 条；详情链接为 `developer.huaweicloud.com/competition/information/{url_id}`。 |
-| 华为开发者联盟 · HarmonyOS | `https://developer.huawei.com/consumer/cn/activity/digixActivity/` | 尝试 POST 活动列表接口 | 接口可访问（HTTP 200，`code: "00000"`），但字段为 `activityStartTime` / `signStartTime` / `activityURL`，当前通用解析器未适配；且返回结果混合了课程、论坛、招募等活动，需要按 `activitySubtag` 7/9 筛选。目前仍使用人工收录兜底。 |
+| 华为开发者联盟 · HarmonyOS | `https://developer.huawei.com/consumer/cn/activity/digixActivity/` | POST `https://svc-drcn.developer.huawei.com/community/servlet/consumer/partnerActivityService/v1/developer/activity/terminalActivities/overviewActivity` | 可用。接口把 118 条开发者活动（培训课、论坛、激励计划、Beta 招募）和赛事混在一起，因此用 `HW_COMPETITION_RE` 先筛出赛事（创新赛/大赛/挑战赛/竞赛/比赛/黑客松/马拉松），再用 `HW_NON_COMPETITION_RE` 剔除论坛、沙龙、培训、激励计划、招募等条目，最后保留进行中或最近 90 天结束的。字段映射 `activityName` / `signStartTime` / `signEndTime` / `activityStartTime` / `activityEndTime` / `activityURL` / `signUpTotal`。详情链接为接口给出的 `activityURL`；没有链接的条目不收录。 |
 | GitCode 赛事平台 | `https://competition.gitcode.com/` | GET `https://web-api.gitcode.com/aihub/api/v1/activity/page?page=1&per_page=100` | 可用。抓取 43 条（进行中/评审中 + 最近 90 天结束），过滤其他高校校内赛并去重后收录 41 条；级别统一标为企业级；详情链接为 `competition.gitcode.com/competition/{activity_id}/intro`。 |
 | 竞赛通知网 | `https://jingsaitongzhi.com/competitions` | GET 服务端渲染的目录页 `?page=1..7`（18 条/页，共 115 条），解析 `.competition-list` 卡片 | 可用。抓取 115 条，去重后新增 94 条（21 条与已有来源重复已剔除），其中仅 18 条带报名截止日；无 JSON 接口，`robots.txt` 只允许 `page` 参数，故按页串行抓取。卡片去掉「可辅导」角标，主办方字段目录页不提供，统一标为「未知」。 |
-| 人工收录 | `tools/competition/manual.json` | 本地 JSON 合并 | 当前 3 条（HarmonyOS），标记为 `verified: false`，页面显示「待核验」；华为云/GitCode 的 7 条人工兜底数据因官方接口成功而自动跳过。 |
+| 人工收录 | `tools/competition/manual.json` | 本地 JSON 合并 | 当前为空（`[]`）。2026-11-28 曾内置 10 条占位数据（3 条 HarmonyOS + 4 条华为云 + 3 条 GitCode），均为猜测日期、链接指向平台首页，且多数在官方接口中并不存在，已于 2026-12-01 全部删除。**今后若手工补录，必须填可核验的详情页 URL 并设 `verified: true`，否则不得入库。** |
 
 > 原始需求中的 GitCode 短链 `shturl.cc/f8jyqINkrJtTie9A0l0lcOmXEPqxq4WLY` 已无法解析，因此改用 GitCode 赛事平台首页 `https://competition.gitcode.com/` 作为来源入口。若后续拿到有效短链，可在 `manual.json` 中补充对应详情地址。
 
@@ -351,7 +351,7 @@ node tools/competition/fetch-competitions.mjs --dry-run
 - `manual.json` 中的数据会与自动抓取数据一起合并、去重、排序。
 - 人工数据的 `source` 可以是 `harmonyos`、`huaweicloud`、`gitcode`，但来源汇总里会归入 `manual`。
 - 如果某个官方来源本次抓取成功且有数据，脚本会自动跳过该来源的人工兜底条目；如果接口失败，人工条目重新作为兜底加入。
-- 当前 Huawei/GitCode 官方接口可用，因此 `manual.json` 中只保留 3 条 HarmonyOS 兜底数据；其余 7 条被自动跳过。
+- 当前各官方接口均可用，`manual.json` 为空；一旦有人补录，脚本仍会在官方来源抓到数据时自动跳过对应来源的人工条目。
 
 ---
 
@@ -397,7 +397,8 @@ Referer: https://competition.huaweicloud.com/competition/list
 - 当前失败原因是解析适配，而不是“抓不到”：
   - 赛事字段是 `activityStartTime`、`activityEndTime`、`signStartTime`、`signEndTime`、`activityURL`，而通用解析器只识别 `startTime`、`regStart`、`url` 等字段。
   - 返回结果包含 `featuredEvents`、`filteredEvents`、`recentEvents`、`exploreEvents`、`historicalEvents`，其中混合了课程、论坛、Beta 招募、生态合作等活动，并非全部是赛事；需要按 `activitySubtag`（7 = 开发者挑战赛，9 = Digix 大赛）或名称/类型进一步筛选。
-- 因此可以新增专用适配器 `normalizeHarmonyOS`：只导入赛事类活动，映射上述日期与链接字段，并保留人工兜底。当前版本尚未实现该适配。
+- 2026-12-01 已实现专用适配器：读取 `featuredEvents` / `filteredEvents` / `recentEvents` / `exploreEvents` / `historicalEvents` 五个分组并按 `activityID` 去重，再用名称正则筛出真赛事。实测 118 条活动里只有 1 条符合（`2026中国高校计算机大赛人工智能创新赛鸿蒙赛道`），其余均为课程、论坛、激励计划。
+- 提醒：这个接口是「开发者活动」而不是「赛事」，绝大多数条目不该进赛事聚合页。新增赛事出现在这里后会自然被收录；但如果某天筛出大量营销活动，应优先收紧 `HW_COMPETITION_RE` 而不是放宽。
 - 不建议高频轮询或模拟登录。
 
 ### GitCode

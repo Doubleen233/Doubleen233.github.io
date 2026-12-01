@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T09:21:16.465Z",
+  "updatedAt": "2026-12-01T07:54:43.973Z",
   "generatedBy": "tools/competition/fetch-competitions.mjs",
   "degraded": false,
   "degradedSources": [],
@@ -18,15 +18,15 @@
       "url": "https://developer.huaweicloud.com/competition/list",
       "status": "ok",
       "count": 4,
-      "message": "抓取成功（31 条）"
+      "message": "抓取成功（29 条）"
     },
     {
       "id": "harmonyos",
       "name": "华为开发者联盟 · HarmonyOS",
       "url": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
-      "status": "failed",
-      "count": 0,
-      "message": "接口可访问，但字段为 activityStartTime/signStartTime/activityURL，通用解析器尚未适配；已使用人工收录"
+      "status": "ok",
+      "count": 1,
+      "message": "抓取成功（接口 118 条活动，其中赛事 1 条）"
     },
     {
       "id": "gitcode",
@@ -34,7 +34,7 @@
       "url": "https://competition.gitcode.com/",
       "status": "ok",
       "count": 41,
-      "message": "抓取成功（43 条）"
+      "message": "抓取成功（44 条）"
     },
     {
       "id": "jingsaitongzhi",
@@ -43,17 +43,33 @@
       "status": "ok",
       "count": 94,
       "message": "抓取成功（7 页 / 115 条，其中 18 条有截止日期）"
-    },
-    {
-      "id": "manual",
-      "name": "人工收录 / 兜底数据",
-      "url": "",
-      "status": "manual",
-      "count": 3,
-      "message": "人工收录 3 条（7 条已由官方接口覆盖）"
     }
   ],
   "items": [
+    {
+      "id": "hw-111778232042295111",
+      "name": "2026中国高校计算机大赛人工智能创新赛鸿蒙赛道",
+      "organizer": "华为开发者联盟",
+      "level": "国家级",
+      "type": "应用开发",
+      "tags": [
+        "HarmonyOS",
+        "鸿蒙",
+        "华为开发者联盟"
+      ],
+      "registrationStart": "2026-05-29",
+      "registrationEnd": "2026-07-26",
+      "competitionStart": "2026-06-04",
+      "competitionEnd": "2026-11-15",
+      "prize": "以官网公布为准",
+      "url": "https://developer.huawei.com/consumer/cn/activity/incentive/C4",
+      "participants": "",
+      "source": "harmonyos",
+      "sourceName": "华为开发者联盟 · HarmonyOS",
+      "sourceUrl": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
+      "verified": true,
+      "note": ""
+    },
     {
       "id": "tp-1",
       "name": "“互联网+”大学生创新创业大赛",
@@ -1094,31 +1110,6 @@
       "note": ""
     },
     {
-      "id": "hw-digix-hackathon-2026",
-      "name": "HarmonyOS 极客马拉松 · 2026",
-      "organizer": "华为开发者联盟",
-      "level": "国家级",
-      "type": "应用开发",
-      "tags": [
-        "HarmonyOS",
-        "极客马拉松",
-        "鸿蒙",
-        "Hackathon"
-      ],
-      "registrationStart": "2026-10-20",
-      "registrationEnd": "2026-11-25",
-      "competitionStart": "2026-12-05",
-      "competitionEnd": "2026-12-07",
-      "prize": "奖金池与设备奖励，详见官网",
-      "url": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
-      "participants": "",
-      "source": "harmonyos",
-      "sourceName": "华为开发者联盟 · HarmonyOS",
-      "sourceUrl": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
-      "verified": false,
-      "note": "华为赛事页为动态渲染，本条由人工收录，请以官网最新公告为准。"
-    },
-    {
       "id": "jst-huacan-award-design-competition",
       "name": "两岸新锐设计竞赛·华灿奖",
       "organizer": "未知",
@@ -1235,7 +1226,7 @@
       "competitionEnd": "2026-11-30",
       "prize": "以官网公布为准",
       "url": "https://developer.huaweicloud.com/competition/information/1300000395",
-      "participants": "162 人报名",
+      "participants": "164 人报名",
       "source": "huaweicloud",
       "sourceName": "华为云开发者大赛",
       "sourceUrl": "https://developer.huaweicloud.com/competition/list",
@@ -1284,7 +1275,7 @@
       "competitionEnd": "2026-11-30",
       "prize": "¥9,000",
       "url": "https://competition.gitcode.com/competition/2122944944307642369/intro",
-      "participants": "31 人报名",
+      "participants": "32 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1330,7 +1321,7 @@
       "competitionEnd": "2026-12-20",
       "prize": "¥250,000",
       "url": "https://competition.gitcode.com/competition/2118537324714082306/intro",
-      "participants": "601 人报名",
+      "participants": "633 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1354,37 +1345,12 @@
       "competitionEnd": "2026-12-15",
       "prize": "¥140,000",
       "url": "https://competition.gitcode.com/competition/2125156057193627649/intro",
-      "participants": "280 人报名",
+      "participants": "311 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
       "verified": true,
       "note": ""
-    },
-    {
-      "id": "hw-digix-innovation-2026",
-      "name": "HarmonyOS 创新赛 · 2026",
-      "organizer": "华为开发者联盟",
-      "level": "国家级",
-      "type": "应用开发",
-      "tags": [
-        "HarmonyOS",
-        "鸿蒙",
-        "应用开发",
-        "创新赛"
-      ],
-      "registrationStart": "2026-09-15",
-      "registrationEnd": "2026-12-10",
-      "competitionStart": "2026-12-20",
-      "competitionEnd": "2027-03-15",
-      "prize": "现金奖励与华为开发者资源扶持，详见官网",
-      "url": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
-      "participants": "",
-      "source": "harmonyos",
-      "sourceName": "华为开发者联盟 · HarmonyOS",
-      "sourceUrl": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
-      "verified": false,
-      "note": "华为赛事页为动态渲染，本条由人工收录，请以官网最新公告为准。"
     },
     {
       "id": "gitcode-2122901781150560258",
@@ -1402,7 +1368,7 @@
       "competitionEnd": "2026-12-14",
       "prize": "¥6,400",
       "url": "https://competition.gitcode.com/competition/2122901781150560258/intro",
-      "participants": "31 人报名",
+      "participants": "32 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1424,7 +1390,7 @@
       "competitionEnd": "2026-12-14",
       "prize": "¥6,000",
       "url": "https://competition.gitcode.com/competition/2122932083292315650/intro",
-      "participants": "38 人报名",
+      "participants": "40 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1446,7 +1412,7 @@
       "competitionEnd": "2026-12-14",
       "prize": "¥6,000",
       "url": "https://competition.gitcode.com/competition/2122938221450698753/intro",
-      "participants": "20 人报名",
+      "participants": "21 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1471,7 +1437,7 @@
       "competitionEnd": "2026-12-20",
       "prize": "¥109,000",
       "url": "https://competition.gitcode.com/competition/2125589130878193666/intro",
-      "participants": "130 人报名",
+      "participants": "140 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1493,7 +1459,7 @@
       "competitionEnd": "2026-12-26",
       "prize": "¥10,000",
       "url": "https://developer.huaweicloud.com/competition/information/1300000366",
-      "participants": "114 人报名",
+      "participants": "119 人报名",
       "source": "huaweicloud",
       "sourceName": "华为云开发者大赛",
       "sourceUrl": "https://developer.huaweicloud.com/competition/list",
@@ -1518,7 +1484,7 @@
       "competitionEnd": "2026-12-20",
       "prize": "¥460,000",
       "url": "https://competition.gitcode.com/competition/2125610775027773441/intro",
-      "participants": "124 人报名",
+      "participants": "138 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1565,7 +1531,7 @@
       "competitionEnd": "2026-12-20",
       "prize": "¥7,350",
       "url": "https://competition.gitcode.com/competition/2122945152518844418/intro",
-      "participants": "44 人报名",
+      "participants": "48 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",
@@ -1648,31 +1614,6 @@
       "sourceUrl": "https://competition.thirdplayer.cn/",
       "verified": true,
       "note": ""
-    },
-    {
-      "id": "hw-digix-campus-2026",
-      "name": "HarmonyOS 应用创新挑战赛 · 校园赛道",
-      "organizer": "华为开发者联盟",
-      "level": "国家级",
-      "type": "应用开发",
-      "tags": [
-        "HarmonyOS",
-        "校园赛道",
-        "鸿蒙",
-        "创新"
-      ],
-      "registrationStart": "2026-11-01",
-      "registrationEnd": "2027-01-15",
-      "competitionStart": "2027-02-01",
-      "competitionEnd": "2027-04-30",
-      "prize": "奖金、证书与实习机会，详见官网",
-      "url": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
-      "participants": "",
-      "source": "harmonyos",
-      "sourceName": "华为开发者联盟 · HarmonyOS",
-      "sourceUrl": "https://developer.huawei.com/consumer/cn/activity/digixActivity/",
-      "verified": false,
-      "note": "华为赛事页为动态渲染，本条由人工收录，请以官网最新公告为准。"
     },
     {
       "id": "jst-three-creation-ecommerce-challenge",
@@ -2090,7 +2031,7 @@
       "competitionEnd": "2027-06-30",
       "prize": "¥174,000",
       "url": "https://competition.gitcode.com/competition/2057085957316272129/intro",
-      "participants": "1215 人报名",
+      "participants": "1225 人报名",
       "source": "gitcode",
       "sourceName": "GitCode 赛事平台",
       "sourceUrl": "https://competition.gitcode.com/",

@@ -630,13 +630,58 @@ async function fetchHuaweicloud() {
   }
 }
 
+// 华为开发者联盟的活动接口把培训课、论坛、激励计划、招募和真正的赛事混在一起，
+// 先用名称筛出赛事，再剔除“沙龙/论坛/激励计划”这类非赛事条目。
+const HW_COMPETITION_RE = /创新赛|大赛|挑战赛|竞赛|比赛|黑客松|hackathon|马拉松/i;
+const HW_NON_COMPETITION_RE = /论坛|沙龙|直播|培训|课程|赋能|激励计划|招募|答题|交流会|研讨会|公开招募/;
+
+function normalizeHarmonyos(raw) {
+  const name = String(pick(raw, ['activityName', 'name'], '')).trim();
+  const signUp = Number(raw.signUpTotal);
+  return {
+    id: `hw-${raw.activityID || name}`,
+    name,
+    organizer: '华为开发者联盟',
+    level: /中国高校计算机大赛|全国大学生|全国高校|国家级/.test(name) ? '国家级' : '企业级',
+    type: /AI|智能体|大模型|推理/.test(name) ? 'AI / 应用开发' : '应用开发',
+    tags: ['HarmonyOS', '鸿蒙', '华为开发者联盟'],
+    registrationStart: toDateString(raw.signStartTime),
+    registrationEnd: toDateString(raw.signEndTime),
+    competitionStart: toDateString(raw.activityStartTime),
+    competitionEnd: toDateString(raw.activityEndTime),
+    prize: '以官网公布为准',
+    url: String(pick(raw, ['activityURL', 'activityUrl', 'url'], '')).trim(),
+    participants: Number.isFinite(signUp) && signUp > 0 ? `${signUp} 人报名` : '',
+    source: 'harmonyos',
+    sourceName: SOURCES.harmonyos.name,
+    sourceUrl: SOURCES.harmonyos.url,
+    verified: true,
+    note: ''
+  };
+}
+
+/** 从接口原始活动数组里筛出赛事条目（只保留进行中 / 最近 90 天结束的）。 */
+function harmonyosItemsFrom(rawList) {
+  const cutoff = Date.now() - 90 * 86400000;
+  return rawList
+    .filter((raw) => HW_COMPETITION_RE.test(String(raw.activityName || '')))
+    .filter((raw) => !HW_NON_COMPETITION_RE.test(String(raw.activityName || '')))
+    .map(normalizeHarmonyos)
+    .filter((item) => item.name && item.url)
+    .filter((item) => {
+      const end = item.competitionEnd || item.registrationEnd;
+      if (!end) return true;
+      return new Date(`${end}T00:00:00Z`).getTime() >= cutoff;
+    });
+}
+
 async function fetchHarmonyOS() {
   const cacheFile = path.join(CACHE_DIR, 'harmonyos.json');
   if (OFFLINE) {
     const list = await readCachedList(cacheFile);
     if (!list) throw new Error('离线模式下没有 HarmonyOS 缓存');
     return {
-      items: list.map((item) => normalizeGeneric(item, 'harmonyos')),
+      items: harmonyosItemsFrom(list),
       message: '离线模式，使用本地缓存',
       usedCache: true,
       cachedAt: await cacheMtime(cacheFile)
@@ -671,18 +716,36 @@ async function fetchHarmonyOS() {
     } catch {
       throw new Error('接口返回非 JSON（可能需要浏览器环境 / 风控 Cookie）');
     }
-    const list = findCompetitionArray(json);
-    if (!list) {
-      throw new Error('接口可访问，但字段为 activityStartTime/signStartTime/activityURL，通用解析器尚未适配；已使用人工收录');
+    if (String(json.code) !== '00000') throw new Error(`接口返回异常 code=${json.code}`);
+    const value = json.value || {};
+    const buckets = ['featuredEvents', 'filteredEvents', 'recentEvents', 'exploreEvents', 'historicalEvents'];
+    const rawList = [];
+    const seen = new Set();
+    for (const bucket of buckets) {
+      for (const raw of Array.isArray(value[bucket]) ? value[bucket] : []) {
+        const key = String(raw.activityID || '');
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        rawList.push(raw);
+      }
     }
+    if (!rawList.length) throw new Error('接口可访问，但没有解析到任何活动');
+
     await ensureDir(CACHE_DIR);
-    await fs.writeFile(cacheFile, `${JSON.stringify(list, null, 2)}\n`, 'utf8');
-    return { items: list.map((item) => normalizeGeneric(item, 'harmonyos')), message: `抓取成功（${list.length} 条）` };
+    await fs.writeFile(cacheFile, `${JSON.stringify(rawList, null, 2)}\n`, 'utf8');
+
+    const items = harmonyosItemsFrom(rawList);
+    return {
+      items,
+      message: items.length
+        ? `抓取成功（接口 ${rawList.length} 条活动，其中赛事 ${items.length} 条）`
+        : `接口正常（${rawList.length} 条开发者活动），当前没有进行中的赛事`
+    };
   } catch (error) {
     const list = await readCachedList(cacheFile);
     if (!list) throw error;
     return {
-      items: list.map((item) => normalizeGeneric(item, 'harmonyos')),
+      items: harmonyosItemsFrom(list),
       message: `使用缓存（${error.message}）`,
       usedCache: true,
       cachedAt: await cacheMtime(cacheFile)
@@ -987,16 +1050,19 @@ async function main() {
       const manualItems = manual.items.filter((item) => !liveSources.has(item.source));
       const skipped = manual.items.length - manualItems.length;
       all.push(...manualItems);
-      sources.push({
-        id: 'manual',
-        name: '人工收录 / 兜底数据',
-        url: '',
-        status: 'manual',
-        count: manualItems.length,
-        message: skipped
-          ? `人工收录 ${manualItems.length} 条（${skipped} 条已由官方接口覆盖）`
-          : manual.message
-      });
+      // manual.json 为空时不再挂一个 "0 条" 的来源徽章。
+      if (manualItems.length) {
+        sources.push({
+          id: 'manual',
+          name: '人工收录 / 兜底数据',
+          url: '',
+          status: 'manual',
+          count: manualItems.length,
+          message: skipped
+            ? `人工收录 ${manualItems.length} 条（${skipped} 条已由官方接口覆盖）`
+            : manual.message
+        });
+      }
       console.log(`[ok] manual: ${manualItems.length} 条${skipped ? `（跳过 ${skipped} 条官方已有数据）` : ''}`);
     } catch (error) {
       console.warn(`[warn] manual: ${error.message || error}`);
