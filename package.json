@@ -14,7 +14,9 @@
     "competition:fetch": "node tools/competition/fetch-competitions.mjs",
     "competition:fetch:offline": "node tools/competition/fetch-competitions.mjs --offline",
     "contests:fetch": "node tools/contests/fetch-contests.mjs",
-    "contests:fetch:offline": "node tools/contests/fetch-contests.mjs --offline"
+    "contests:fetch:offline": "node tools/contests/fetch-contests.mjs --offline",
+    "tasks:fetch": "node tools/tasks/fetch-tasks.mjs",
+    "tasks:fetch:offline": "node tools/tasks/fetch-tasks.mjs --offline"
   },
   "dependencies": {
     "hexo": "^3.7.0",

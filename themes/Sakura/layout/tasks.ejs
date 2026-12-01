@@ -1,0 +1,88 @@
+<div class="pattern-center-blank"></div>
+<div id="content" class="site-content tasks-content">
+  <div id="tasks-app" class="tasks-page" data-data-url="<%- url_for('/tasks/data.json') %>">
+
+    <header class="tk-hero">
+      <div class="tk-hero-main">
+        <span class="tk-kicker"><i class="fa fa-tasks" aria-hidden="true"></i> ASCEND TASK CENTER</span>
+        <h1>昇腾任务广场</h1>
+        <p>聚合华为昇腾社区「任务广场」中的在期任务：算子开发、模型适配、工具与资料开发等。按分类、报名状态与截止时间筛选，看清奖金和剩余时间。</p>
+        <div class="tk-hero-actions">
+          <a class="tk-btn tk-btn-primary" href="#tk-list"><i class="fa fa-list-ul" aria-hidden="true"></i> 浏览任务</a>
+          <a class="tk-btn tk-btn-ghost" href="https://www.hiascend.com/activities/task-center" target="_blank" rel="noopener noreferrer"><i class="fa fa-external-link" aria-hidden="true"></i> 官方任务广场</a>
+        </div>
+      </div>
+      <div class="tk-hero-stats" aria-label="任务统计">
+        <div class="tk-stat">
+          <strong id="tk-stat-open">--</strong>
+          <span>报名中</span>
+        </div>
+        <div class="tk-stat">
+          <strong id="tk-stat-soon">--</strong>
+          <span>7 天内截止</span>
+        </div>
+        <div class="tk-stat">
+          <strong id="tk-stat-categories">--</strong>
+          <span>任务分类</span>
+        </div>
+        <div class="tk-stat tk-stat-wide">
+          <strong id="tk-stat-updated">--</strong>
+          <span>数据更新</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="tk-category-bar" id="tk-categories" aria-label="任务分类筛选"></div>
+    <div class="tk-notice" id="tk-notice" role="status" hidden></div>
+
+    <div class="tk-toolbar">
+      <p class="tk-result" id="tk-result">正在加载任务…</p>
+      <div class="tk-filters">
+        <label class="tk-field tk-field-search">
+          <span>搜索</span>
+          <input type="search" id="tk-search" placeholder="任务名称关键词" autocomplete="off">
+        </label>
+        <label class="tk-field">
+          <span>报名</span>
+          <select id="tk-apply">
+            <option value="all">全部状态</option>
+            <option value="open">报名中</option>
+            <option value="closed">报名已结束</option>
+          </select>
+        </label>
+        <label class="tk-field">
+          <span>截止</span>
+          <select id="tk-deadline">
+            <option value="all">全部时间</option>
+            <option value="7">7 天内</option>
+            <option value="30">30 天内</option>
+            <option value="90">90 天内</option>
+          </select>
+        </label>
+        <label class="tk-field">
+          <span>排序</span>
+          <select id="tk-sort">
+            <option value="deadline">临近截止</option>
+            <option value="publish">最新发布</option>
+            <option value="prize">奖金最高</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="tk-list" id="tk-list" aria-live="polite"></div>
+
+    <div class="tk-empty" id="tk-empty" hidden>
+      <i class="fa fa-filter" aria-hidden="true"></i>
+      <h2>没有符合条件的任务</h2>
+      <p>换一个分类、报名状态或截止时间试试。</p>
+    </div>
+
+    <footer class="tk-page-foot">
+      <p class="tk-data-stamp" id="tk-data-stamp"></p>
+      <p><i class="fa fa-clock-o" aria-hidden="true"></i> 时间统一按北京时间（Asia/Shanghai）显示；任务要求、验收标准与奖金以昇腾社区官网为准。</p>
+      <p id="tk-sources" class="tk-sources"></p>
+    </footer>
+  </div>
+</div>
+<script id="tasks-data" type="application/json"><%- JSON.stringify(site.data.tasks || { items: [], sources: [], categories: [] }).replace(/</g, '\\u003c') %></script>

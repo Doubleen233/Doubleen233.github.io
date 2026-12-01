@@ -106,6 +106,40 @@ jobs:
           }
           NODE
 
+      - name: Fetch HiAscend tasks
+        run: npm run tasks:fetch
+
+      - name: Check task data (degraded allowed)
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const data = JSON.parse(fs.readFileSync('source/_data/tasks.json', 'utf8'));
+          const lines = [];
+          const statusOf = (id) => {
+            const s = (data.sources || []).find((x) => x.id === id);
+            return s ? `${s.status}${s.cachedAt ? ` (缓存 ${s.cachedAt})` : ''}` : 'missing';
+          };
+          const degraded = (data.degradedSources || []).map((s) => s.id);
+
+          console.log(`updatedAt=${data.updatedAt} items=${data.items.length}`);
+          console.log(`  hiascend: ${statusOf('hiascend')}`);
+
+          lines.push('### 昇腾任务广场 /tasks/');
+          lines.push(`- 数据时间：${data.updatedAt}`);
+          lines.push(`- 收录条数：${data.items.length}`);
+          lines.push(`- 来源状态：hiascend=${statusOf('hiascend')}`);
+          lines.push(degraded.length ? `- ⚠️ 降级发布：${degraded.join('、')} 未取到实时数据，页面会显示提示条` : '- ✅ 昇腾任务广场实时抓取成功');
+          if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+
+          if (!data.items.length) {
+            console.error('No task items at all; refusing to publish an empty page.');
+            process.exit(1);
+          }
+          if (degraded.length) {
+            console.log(`::warning title=任务数据降级发布::${degraded.join(', ')} 未取到实时数据，已使用缓存或上次构建数据，页面会显示提示条。`);
+          }
+          NODE
+
       - name: Build static site
         run: npm run build:static
 
