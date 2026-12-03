@@ -16,7 +16,8 @@
     "contests:fetch": "node tools/contests/fetch-contests.mjs",
     "contests:fetch:offline": "node tools/contests/fetch-contests.mjs --offline",
     "tasks:fetch": "node tools/tasks/fetch-tasks.mjs",
-    "tasks:fetch:offline": "node tools/tasks/fetch-tasks.mjs --offline"
+    "tasks:fetch:offline": "node tools/tasks/fetch-tasks.mjs --offline",
+    "trigger": "node tools/trigger-deploy.mjs"
   },
   "dependencies": {
     "hexo": "^3.7.0",

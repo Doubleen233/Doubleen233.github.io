@@ -3,14 +3,12 @@ name: Build and deploy blog
 on:
   push:
     branches: [source]
-  # Note: cron schedules are only registered from the default branch on push events.
-  # GitHub's scheduler is best-effort and silently drops slots under load, so the
-  # nightly window is covered by three staggered attempts (02:00 / 02:45 / 03:30 Beijing).
-  # Extra runs are harmless: the job re-fetches and re-deploys unconditionally.
+  # GitHub 的 schedule 是 best-effort，本仓库实测延迟逐日恶化：
+  #   11-30 延迟 5.5h -> 12-01 延迟 13.5h -> 12-02 延迟 20.5h（三个槽位被合并补跑）。
+  # 因此主定时改为由外部服务调 workflow_dispatch（实测秒级生效），
+  # 这里只保留一个槽位作兜底，避免多余的排队任务把队列堵得更死。
   schedule:
-    - cron: '0 18 * * *'    # 02:00 Beijing
-    - cron: '45 18 * * *'   # 02:45 Beijing
-    - cron: '30 19 * * *'   # 03:30 Beijing
+    - cron: '0 18 * * *'    # 02:00 Beijing（兜底，不保证准时）
   workflow_dispatch:
 
 permissions:
