@@ -5,10 +5,10 @@ on:
     branches: [source]
   # GitHub 的 schedule 是 best-effort，本仓库实测延迟逐日恶化：
   #   11-30 延迟 5.5h -> 12-01 延迟 13.5h -> 12-02 延迟 20.5h（三个槽位被合并补跑）。
-  # 因此主定时改为由外部服务调 workflow_dispatch（实测秒级生效），
-  # 这里只保留一个槽位作兜底，避免多余的排队任务把队列堵得更死。
+  # 因此主定时改为外部服务在 02:10 调 workflow_dispatch（实测秒级生效），
+  # 这里保留一个白天的槽位作兜底，避免与外部触发撞车被 concurrency 取消。
   schedule:
-    - cron: '0 18 * * *'    # 02:00 Beijing（兜底，不保证准时）
+    - cron: '0 6 * * *'    # 14:00 Beijing（兜底，不保证准时）
   workflow_dispatch:
 
 permissions:
