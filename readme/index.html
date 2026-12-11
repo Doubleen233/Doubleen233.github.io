@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta name="generator" content="Hexo 3.9.0">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" name="viewport">
+  
+  <title itemprop="name">Readme | Doubleen&#39;s Blog</title>
+  
+    <link rel="shortcut icon" href="https://cdn.luogu.com.cn/upload/image_hosting/r1j6hg2h.png">
+  
+  <meta http-equiv="x-dns-prefetch-control" content="on">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+SerifMerriweather|Merriweather+Sans|Source+Code+Pro|Ubuntu:400,700|Noto+Serif+SC" media="all">
+  <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+  <link rel="stylesheet" id="saukra_css-css" href="/css/style.css?v=20261201" type="text/css" media="all">
+  <link rel="stylesheet" href="/css/lib.min.css" media="all">
+  <link rel="stylesheet" href="/css/font.css" media="all">
+  <link rel="stylesheet" href="/css/insight.css" media="all">
+  <link rel="stylesheet" href="/css/jquery.fancybox.min.css" media="all">
+  <link rel="stylesheet" href="/css/zoom.css" media="all">
+  <link rel="stylesheet" href="/css/sharejs.css">
+  <link rel="stylesheet" href="/css/competition.css" media="all">
+  <link rel="stylesheet" href="/css/contests.css" media="all">
+  <link rel="stylesheet" href="/css/tasks.css" media="all">
+<!--   <link rel="stylesheet" id="saukra_css-css" href="https://2heng.xin/wp-content/cache/autoptimize/css/autoptimize_ad42a61f4c7d4bdd9f91afcff6b5dda5.css
+" type="text/css" media="all"> -->
+  <script>
+  /*Initial Variables*/
+  var mashiro_option = new Object();
+  var mashiro_global = new Object();
+  mashiro_option.NProgressON = true;
+  /* 
+   * 邮箱信息之类的东西可以填在这里，这些js变量基本都作用于sakura-app.js
+   * 这样的设置仅是为了方便在基于PHP开发的主题中设置js变量，既然移植到了Node上，我想或许可以精简这一逻辑吧
+   */
+  mashiro_option.email_domain = "";
+  mashiro_option.email_name = "";
+  mashiro_option.cookie_version_control = "";
+  mashiro_option.qzone_autocomplete = false;
+  mashiro_option.site_name = "Doubleen's Blog";
+  mashiro_option.author_name = "Doubleen's Blog";
+  mashiro_option.site_url = "https://doubleen233.github.io";
+  mashiro_option.v_appId = "";
+  mashiro_option.v_appKey = "";
+  mashiro_option.mathjax = "1";
+  mashiro_option.qq_api_url = "https://api.mashiro.top/qqinfo/"; 
+  mashiro_option.qq_avatar_api_url = "https://api.mashiro.top/qqinfo/";
+
+  // mashiro_option.jsdelivr_css_src = "https://cdn.jsdelivr.net/gh/moezx/cdn@3.4.5/css/lib.min.css";
+  // mashiro_option.float_player_on = true;
+
+  /*End of Initial Variables*/
+  </script>
+  <script type="text/javascript">
+  var bg = "/images/custom/bg-rain.jpg".split(",");
+  var bgindex = Math.floor(Math.random()*bg.length);
+  if (!!window.ActiveXObject || "ActiveXObject" in window) { //is IE?
+    alert('朋友，IE浏览器未适配哦~');
+  }
+  </script>
+  <style type="text/css">
+  .hljs-ln{border-collapse:collapse}.hljs-ln td{padding:0}.hljs-ln-n:before{content:attr(data-line-number)}
+  </style>
+  <style type="text/css">.site-top .lower nav{display:block !important;}.author-profile i,.post-like a,.post-share .show-share,.sub-text,.we-info a,span.sitename,.post-more i:hover,#pagination a:hover,.post-content a:hover,.float-content i:hover{color:#FE9600}.feature i,.download,.navigator i:hover,.links ul li:before,.ar-time i,span.ar-circle,.object,.comment .comment-reply-link,.siren-checkbox-radio:checked + .siren-checkbox-radioInput:after{background:#FE9600}::-webkit-scrollbar-thumb{background:#FE9600}.download,.navigator i:hover,.link-title,.links ul li:hover,#pagination a:hover,.comment-respond input[type='submit']:hover{border-color:#FE9600}.entry-content a:hover,.site-info a:hover,.comment h4 a,#comments-navi a.prev,#comments-navi a.next,.comment h4 a:hover,.site-top ul li a:hover,.entry-title a:hover,#archives-temp h3,span.page-numbers.current,.sorry li a:hover,.site-title a:hover,i.iconfont.js-toggle-search.iconsearch:hover,.comment-respond input[type='submit']:hover{color:#FE9600}.comments .comments-main{display:block !important;}.comments .comments-hidden{display:none !important;}background-position:center center;background-attachment:inherit;}
+  </style>
+</head>
+</html>
+<body class="page-template page-template-user page-template-page-analytics page-template-userpage-analytics-php page page-id-1297 chinese-font serif isWebKit">
+  <div class="scrollbar" id="bar">
+  </div>
+  <a href="#" class="cd-top faa-float animated"></a>
+  <section id="main-container">
+    <div class="headertop ">
+  <div id="banner_wave_1"></div>
+  <div id="banner_wave_2"></div>
+  <figure id="centerbg" class="centerbg">
+    <div class="focusinfo no-select">
+      <div class="header-tou">
+        <a href="https://doubleen233.github.io">
+          <img src="/images/custom/avatar-shiori.jpg">
+        </a>
+      </div>
+      <div class="header-info">
+        <p>为世界上所有的美好而战</p>
+        <div class="top-social_v2">
+          <li id="bg-pre">
+            <img class="flipx" src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/other/next-b.svg">
+          </li>
+          
+            
+              
+                <li>
+                  <a href="http://github.com/Doubleen233" target="_blank" class="social-github" title="github">
+                    <img src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/social/github.png">
+                  </a>
+                </li>
+              
+            
+              
+                <li>
+                  <a href="http://weibo.com/5547217466" target="_blank" class="social-github" title="sina">
+                    <img src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/social/sina.png">
+                  </a>
+                </li>
+              
+            
+              
+                <li>
+                  <a href="2475851832@qq.com" target="_blank" class="social-github" title="email">
+                    <img src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/social/email.svg">
+                  </a>
+                </li>
+              
+            
+          
+          <li id="bg-next">
+            <img src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/other/next-b.svg">
+          </li>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <div id="video-container" style="">
+    <video style="object-fit: fill" id="bgvideo" class="video" video-name="" src="" width="auto" preload="auto">
+    </video>
+    <div id="video-btn" class="loadvideo videolive">
+    </div>
+    <div id="video-add">
+    </div>
+    <div class="video-stu">
+    </div>
+  </div>
+  <div class="headertop-down faa-float animated" onclick="headertop_down()">
+    <span>
+      <i class="fa fa-chevron-down" aria-hidden="true">
+      </i>
+    </span>
+  </div>
+</div>
+    <div id="page" class="site wrapper">
+      <header class="site-header no-select gizle sabit" role="banner">
+  <div class="site-top">
+    <div class="site-branding">
+      <span class="site-title">
+        <span class="logolink moe-mashiro">
+          <a href="/">
+            <span class="sakurasono"></span>
+            <span class="shironeko">Doubleen&#39;s Blog</span>
+          </a>
+        </span>
+      </span>
+    </div>
+    <div class="searchbox search-form-submit">
+      <i class="iconfont js-toggle-search iconsearch icon-search">
+      </i>
+    </div>
+    <div id="show-nav" class="showNav mobile-fit">
+      <div class="line line1">
+      </div>
+      <div class="line line2">
+      </div>
+      <div class="line line3">
+      </div>
+    </div>
+    <div class="lower-cantiner">
+      <div class="lower">
+        <nav class="mobile-fit-control hide">
+          <ul id="menu-new" class="menu">
+            
+              <li>
+                <a href="/">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-fort-awesome faa-shake" aria-hidden="true"></i>
+                    首页
+                  </span>
+                </a>
+                
+              </li>
+            
+              <li>
+                <a href="/archives">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-archive faa-shake" aria-hidden="true"></i>
+                    归档
+                  </span>
+                </a>
+                
+              </li>
+            
+              <li>
+                <a href="javascript:;">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-list-ul faa-vertical" aria-hidden="true"></i>
+                    清单
+                  </span>
+                </a>
+                
+                  <ul class="sub-menu">
+                    
+                      <li>
+                        <a href="/bangumi/">
+                          <i class="fa fa-film faa-vertical" aria-hidden="true"></i>
+                          番组
+                        </a>
+                      </li>
+                    
+                      <li>
+                        <a href="/music/">
+                          <i class="fa fa-headphones" aria-hidden="true"></i>
+                          歌单
+                        </a>
+                      </li>
+                    
+                  </ul>
+                
+              </li>
+            
+              <li>
+                <a href="/links/">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-link faa-shake" aria-hidden="true"></i>
+                    友人帐
+                  </span>
+                </a>
+                
+              </li>
+            
+              <li>
+                <a href="/competition/">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-trophy faa-shake" aria-hidden="true"></i>
+                    赛事
+                  </span>
+                </a>
+                
+              </li>
+            
+              <li>
+                <a href="/contests/">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-code faa-shake" aria-hidden="true"></i>
+                    比赛
+                  </span>
+                </a>
+                
+              </li>
+            
+              <li>
+                <a href="/tasks/">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-tasks faa-shake" aria-hidden="true"></i>
+                    任务
+                  </span>
+                </a>
+                
+              </li>
+            
+              <li>
+                <a href="/about/">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-leaf faa-wrench" aria-hidden="true"></i>
+                    关于
+                  </span>
+                </a>
+                
+              </li>
+            
+              <li>
+                <a href="/atom.xml">
+                  <span class="faa-parent animated-hover">
+                    <i class="fa  fa-rss faa-pulse" aria-hidden="true"></i>
+                    RSS
+                  </span>
+                </a>
+                
+              </li>
+            
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>
+
+        <div class="pattern-center-blank"></div>
+  
+    <div class="pattern-center ">
+      <div class="pattern-attachment-img">
+        <img src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/loader/orange.progress-bar-stripe-loader.svg" data-src="/images/cover/cover-05.webp" class="lazyload" onerror="imgError(this,3)" style="width: 100%; height: 100%; object-fit: cover; pointer-events: none;">
+      </div>
+      <header class="pattern-header ">
+        <h1 class="entry-title">
+        本站说明</h1>
+      </header>
+    </div>
+  
+  <div id="content" class="site-content">
+    <article class="post-item post-301 page type-page status-publish has-post-thumbnail hentry">
+      <p>这里记录本站的定位、栏目结构、本地开发方式和数据维护方式。内容随仓库一起演进。</p>
+<h2 id="这是什么"><a href="#这是什么" class="headerlink" title="这是什么"></a>这是什么</h2><p>一个用 <strong>Hexo 3.9 + Sakura 主题</strong>搭建的个人博客。源码在 <code>source</code> 分支，构建产物由 GitHub Actions 推送到 <code>master</code> 分支，通过 GitHub Pages 发布。</p>
+<p>除了常规的文章，站点上还有几块「自动聚合」页面：每天凌晨抓取外部数据、生成静态 JSON，随站点一起发布。</p>
+<h2 id="主要栏目"><a href="#主要栏目" class="headerlink" title="主要栏目"></a>主要栏目</h2><table>
+<thead>
+<tr>
+<th>路径</th>
+<th>内容</th>
+<th>数据来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>首页</td>
+<td>最新 5 篇文章</td>
+</tr>
+<tr>
+<td><code>/archives/</code></td>
+<td>归档</td>
+<td>按时间排列</td>
+</tr>
+<tr>
+<td><code>/competition/</code></td>
+<td>赛事聚合</td>
+<td>每天自动抓取</td>
+</tr>
+<tr>
+<td><code>/contests/</code></td>
+<td>编程比赛</td>
+<td>每天自动抓取</td>
+</tr>
+<tr>
+<td><code>/tasks/</code></td>
+<td>昇腾任务广场</td>
+<td>每天自动抓取</td>
+</tr>
+<tr>
+<td><code>/bangumi/</code></td>
+<td>番组计划</td>
+<td>手写 YAML</td>
+</tr>
+<tr>
+<td><code>/music/</code></td>
+<td>歌单</td>
+<td>手写 YAML</td>
+</tr>
+<tr>
+<td><code>/links/</code></td>
+<td>友人帐</td>
+<td>手写 YAML</td>
+</tr>
+<tr>
+<td><code>/about/</code></td>
+<td>关于</td>
+<td>手写</td>
+</tr>
+<tr>
+<td><code>/atom.xml</code></td>
+<td>RSS 订阅</td>
+<td>自动生成</td>
+</tr>
+</tbody>
+</table>
+<h2 id="自动聚合模块"><a href="#自动聚合模块" class="headerlink" title="自动聚合模块"></a>自动聚合模块</h2><p>三个页面共用一套思路：抓取 → 归一化 → 去重 → 写入 <code>source/_data/*.json</code> → 构建时内嵌进页面，前端纯静态渲染，不依赖运行时接口。</p>
+<h3 id="赛事-competition"><a href="#赛事-competition" class="headerlink" title="赛事 /competition/"></a>赛事 <code>/competition/</code></h3><p>来源包含第三方赛事聚合、华为云开发者大赛、华为开发者联盟 HarmonyOS、GitCode、竞赛通知网。合并后按名称做三级去重（完整名称 / 别名映射 / 核心词），保留报名时间、赛程、奖金等信息。</p>
+<h3 id="编程比赛-contests"><a href="#编程比赛-contests" class="headerlink" title="编程比赛 /contests/"></a>编程比赛 <code>/contests/</code></h3><p>来源为 Codeforces、AtCoder、LeetCode、牛客，抓取近期赛程与已结束比赛。</p>
+<h3 id="昇腾任务-tasks"><a href="#昇腾任务-tasks" class="headerlink" title="昇腾任务 /tasks/"></a>昇腾任务 <code>/tasks/</code></h3><p>来源为昇腾社区任务中心（HiAscend），只收录进行中且未过截止时间的任务，带分类、奖金、报名人数等字段。</p>
+<h3 id="更新与降级"><a href="#更新与降级" class="headerlink" title="更新与降级"></a>更新与降级</h3><ul>
+<li>每天北京时间 <strong>02:00 / 02:45 / 03:30</strong> 三次错峰执行，多留两个槽位防止 GitHub 定时器丢任务</li>
+<li>任一来源失败时：先用 <code>.cache</code> 缓存，再用上次构建的 JSON 快照兜底，页面顶部显示黄色提示条与「数据截至」时间</li>
+<li>只有所有来源都拿不到数据时才会中断构建，避免一次网络抖动就挡住整站发布</li>
+</ul>
+<h2 id="本地开发"><a href="#本地开发" class="headerlink" title="本地开发"></a>本地开发</h2><pre><code class="bash">npm install
+npm run server        # http://localhost:4000
+</code></pre>
+<p>Node 22 及以上版本运行 Hexo 3.9 会因为 <code>util.isDate</code> 被移除而报错，项目里的脚本已经用 <code>-r ./tools/compat-util-isdate.cjs</code> 打了补丁，直接执行 <code>npm run</code> 即可。</p>
+<pre><code class="bash">npm run generate        # 常规构建
+npm run build:static    # 兜底构建（Node 23+ 下 hexo generate 会写出空文件时使用）
+npm run clean           # 清理 public/
+</code></pre>
+<h3 id="数据脚本"><a href="#数据脚本" class="headerlink" title="数据脚本"></a>数据脚本</h3><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run competition:fetch</code></td>
+<td>抓取赛事数据</td>
+</tr>
+<tr>
+<td><code>npm run contests:fetch</code></td>
+<td>抓取编程比赛</td>
+</tr>
+<tr>
+<td><code>npm run tasks:fetch</code></td>
+<td>抓取昇腾任务</td>
+</tr>
+<tr>
+<td><code>:offline</code> 后缀</td>
+<td>不联网，只读 <code>.cache</code></td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>只打印结果，不写文件</td>
+</tr>
+<tr>
+<td><code>--only=来源</code></td>
+<td>只抓指定来源（赛事、比赛支持）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="配置项"><a href="#配置项" class="headerlink" title="配置项"></a>配置项</h2><p>站点配置在 <code>_config.yml</code>：<code>title</code>、<code>author</code>、<code>url</code>、<code>permalink</code>（<code>:year/:month/:day/:title/</code>），以及 <code>deploy</code>（git 推送到 <code>master</code>）。</p>
+<p>主题配置在 <code>themes/Sakura/_config.yml</code>：</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>siteName</code> / <code>avatar</code></td>
+<td>站名与头像</td>
+</tr>
+<tr>
+<td><code>menus</code></td>
+<td>顶部菜单（首页、清单、友人帐、赛事、比赛、任务、关于、RSS）</td>
+</tr>
+<tr>
+<td><code>startdash</code></td>
+<td>首页 START:DASH 卡片，本页就是其中一张</td>
+</tr>
+<tr>
+<td><code>notice</code></td>
+<td>首页公告条</td>
+</tr>
+<tr>
+<td><code>pjax</code> / <code>mathjax</code></td>
+<td>无刷新跳转 / 数学公式渲染</td>
+</tr>
+<tr>
+<td><code>homeArticleShown</code></td>
+<td>首页展示的文章数量</td>
+</tr>
+<tr>
+<td><code>lazyloadImg</code></td>
+<td>图片懒加载占位图</td>
+</tr>
+</tbody>
+</table>
+<h2 id="内容维护"><a href="#内容维护" class="headerlink" title="内容维护"></a>内容维护</h2><p><strong>写文章</strong>：在 <code>source/_posts/</code> 新建 Markdown，front-matter 至少要有 <code>title</code>、<code>date</code>、<code>categories</code>、<code>tags</code>、<code>photos</code>。</p>
+<p><code>photos</code> 决定封面。封面统一放在 <code>themes/Sakura/source/images/cover/</code>（<code>cover-01.webp</code> 到 <code>cover-12.webp</code>，1280px 宽的二次元壁纸），写站内路径即可：</p>
+<pre><code class="yaml">photos: /images/cover/cover-03.webp
+</code></pre>
+<p>漏写 <code>photos</code> 时，构建脚本会按文章路径哈希自动分配一张，保证同一屏不撞图。<strong>不要再用随机图接口</strong>：多篇文章指向同一个 URL 时，浏览器会按地址缓存成同一张，整站封面就全一样了。</p>
+<p><strong>改番组 / 歌单 / 友人帐</strong>：直接改 <code>source/bangumi/index.md</code>、<code>source/music/index.md</code>、<code>source/links/index.md</code> 的 front-matter。</p>
+<p><strong>图片尽量本地化</strong>：外部站点常有防盗链（B 站 CDN 就会拒绝本站 Referer），需要长期展示的图片放进 <code>source/images/</code> 最稳。</p>
+<h2 id="部署"><a href="#部署" class="headerlink" title="部署"></a>部署</h2><p>推送到 <code>source</code> 分支即触发 <code>.github/workflows/deploy.yml</code>：</p>
+<ol>
+<li>安装依赖 → 抓三份数据 → 构建 → 部署到 <code>master</code></li>
+<li>部署前校验数据文件，降级时写 Step Summary 但不阻断发布</li>
+<li>定时任务与手动触发走同一条流水线</li>
+</ol>
+<h2 id="说明"><a href="#说明" class="headerlink" title="说明"></a>说明</h2><ul>
+<li>数据来自第三方站点，字段口径以对方为准；时间、奖金等信息可能变动，报名前请以官网为准</li>
+<li>抓取做了限速与缓存，但仍可能因对方改版失效，失效时页面会显示降级提示</li>
+<li>主题基于 <a href="https://github.com/honjun/hexo-theme-sakura" target="_blank" rel="noopener">hexo-theme-sakura</a>（作者 hojun），再改自 WordPress 主题 <a href="https://github.com/mashirozx/Sakura" target="_blank" rel="noopener">Sakura</a>（作者 Mashiro）</li>
+</ul>
+
+      <!-- .entry-content -->
+      
+      <div class="single-reward">
+        <div class="reward-open">赏
+          <div class="reward-main">
+            <ul class="reward-row">
+              <li class="alipay-code"><img src="https://s2.ax1x.com/2020/01/11/l5Un8s.png"></li>
+              <li class="wechat-code"><img src="https://s2.ax1x.com/2020/01/11/l5UlrV.png"></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center; width: 100%" class="social-share share-mobile" data-disabled="diandian, tencent"></div>
+      <footer class="post-footer">
+        <div class="post-lincenses"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="nofollow"><i class="fa fa-creative-commons" aria-hidden="true"></i> 知识共享署名-非商业性使用-相同方式共享 4.0 国际许可协议</a></div>
+        <div class="post-tags">
+        </div>
+        <div class="post-share">
+          <div class="social-share sharehidden share-component"></div>
+          <i class="iconfont show-share icon-forward"></i>
+        </div>
+      </footer><!-- .entry-footer -->
+    </article>
+      <!-- #post-## -->
+      <section class="author-profile">
+        <div class="info" itemprop="author" itemscope="" itemtype="http://schema.org/Person">
+          <a href="/about/" class="profile gravatar"><img src="/images/custom/avatar-shiori.jpg" itemprop="image" alt="Doubleen's Blog" height="70" width="70"></a>
+          <div class="meta">
+            <span class="title">Author</span>
+            <h3 itemprop="name">
+            <a href="https://doubleen233.github.io" itemprop="url" rel="author">Doubleen's Blog</a>
+            </h3>
+          </div>
+        </div>
+        <hr>
+        <p><i class="iconfont icon-write"></i>为世界上所有的美好而战</p>
+      </section>
+  </div><!-- #primary -->
+</div>
+    </div>    
+    <div class="ins-search">
+    <div class="ins-search-mask"></div>
+    <div class="ins-search-container">
+        <div class="ins-input-wrapper">
+            <input type="text" class="ins-search-input" placeholder="请输入关键词..."/>
+            <span class="ins-close ins-selectable"><i class="fa fa-times-circle"></i></span>
+        </div>
+        <div class="ins-section-wrapper">
+            <div class="ins-section-container"></div>
+        </div>
+    </div>
+</div>
+<script>
+(function (window) {
+    var INSIGHT_CONFIG = {
+        TRANSLATION: {
+            POSTS: '文章',
+            // PAGES: '页面',
+            CATEGORIES: '分类',
+            TAGS: '标签',
+        },
+        ROOT_URL: '/',
+        CONTENT_URL: '/content.json',
+    };
+    window.INSIGHT_CONFIG = INSIGHT_CONFIG;
+})(window);
+</script>
+    <!-- <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      &copy; 2026 Doubleen<br>
+      powered_by <a href="http://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer> -->
+<footer id="colophon" class="site-footer" role="contentinfo">
+  <div class="site-info">
+    <div class="footertext">
+      <div class="img-preload">
+        <img src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/other/wordpress-rotating-ball-o.svg">
+        <img src="https://cdn.jsdelivr.net/gh/honjun/cdn@1.6/img/other/disqus-preloader.svg">
+      </div>
+      <p style="color: #666666;">&copy 2018</p>
+    </div>
+    <div class="footer-device">
+    <p style="font-family: 'Ubuntu', sans-serif;">
+        <span style="color: #b9b9b9;">Theme <a href="https://github.com/honjun/hexo-theme-sakura" target="_blank" style="color: #b9b9b9;;text-decoration: underline dotted rgba(0, 0, 0, .1);">Sakura</a> <i class="iconfont icon-sakura rotating" style="color: #ffc0cb;display:inline-block"></i> by <a href="https://2heng.xin/" target="_blank" style="color: #b9b9b9;;text-decoration: underline dotted rgba(0, 0, 0, .1);">Mashiro</a>&<a href="https://www.hojun.cn/" target="_blank" style="color: #b9b9b9;;text-decoration: underline dotted rgba(0, 0, 0, .1);">Hojun</a>, Powered by Hexo, Hosted by Coding Pages</a>
+        </span>
+      </p>
+    </div>
+  </div><!-- .site-info -->
+</footer>
+
+
+
+<!-- <script src="/js/tocbot.js"></script> -->
+<script type="text/javascript" src="/js/lib.min.js"></script>
+<!-- 赛事脚本放在外部 CDN 脚本之前，避免 clipboard/valine 等慢资源阻塞首屏初始化 -->
+<script type="text/javascript" src="/js/competition.js?v=20261127"></script>
+<script type="text/javascript" src="/js/contests.js?v=20261128"></script>
+<script type="text/javascript" src="/js/tasks.js?v=20261201"></script>
+<script src="https://cdn.jsdelivr.net/npm/clipboard@2/dist/clipboard.min.js"></script>
+<script type="text/javascript" src="/js/InsightSearch.js"></script>
+<script type="text/javascript" src="/js/jquery.fancybox.min.js"></script>
+<script type="text/javascript" src="/js/zoom.min.js"></script>
+<script type="text/javascript" src="/js/sakura-app.js?v=20261201b"></script>
+<script src="//cdn1.lncld.net/static/js/3.0.4/av-min.js"></script>
+<script src='//unpkg.com/valine@1.3.4/dist/Valine.min.js'></script>
+<script src="/js/botui.js"></script>
+<!-- 不蒜子 网页计数器 -->
+<script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.4.2/tocbot.min.js"></script> -->
+<script type="text/javascript">
+/* <![CDATA[ */
+if (/Android|webOS|iPhone|iPod|BlackBerry/i.test(navigator.userAgent)) {
+  var Poi = {"pjax":"1","movies":{"url": "https://cdn.jsdelivr.net/gh/Doubleen233/CDN@1.0","name":"Page1.mp4","live":"close"},"windowheight":"fixed","codelamp":"close","ajaxurl":"","order":"asc","formpostion":"bottom"};
+} else {
+  var Poi = {"pjax":"1","movies":{"url": "https://cdn.jsdelivr.net/gh/Doubleen233/CDN@1.0","name":"Page1.mp4","live":"open"},"windowheight":"auto","codelamp":"close","ajaxurl":"","order":"asc","formpostion":"bottom"};
+}
+/* ]]> */
+
+</script>
+<script>
+$(document).ready(function() {
+  if ($(".toc").length > 0 && document.body.clientWidth > 1200) {
+    if ($(".pattern-center").length > 0) { //有图的情况
+      tocbot.init({
+          // Where to render the table of contents.
+          tocSelector: '.toc', // 放置目录的容器
+          // Where to grab the headings to build the table of contents.
+          contentSelector: '.entry-content', // 正文内容所在
+          // Which headings to grab inside of the contentSelector element.
+          scrollSmooth: true,
+          headingSelector: 'h1, h2, h3, h4, h5', // 需要索引的标题级别
+          headingsOffset: -400,
+          scrollSmoothOffset: -85
+      });
+    } else {
+      tocbot.init({
+          // Where to render the table of contents.
+          tocSelector: '.toc', // 放置目录的容器
+          // Where to grab the headings to build the table of contents.
+          contentSelector: '.entry-content', // 正文内容所在
+          // Which headings to grab inside of the contentSelector element.
+          scrollSmooth: true,
+          headingSelector: 'h1, h2, h3, h4, h5', // 需要索引的标题级别
+          headingsOffset: -85,
+          scrollSmoothOffset: -85
+      });
+    }
+    var offsetTop = $('.toc').offset().top - 95;
+    window.onscroll = function() {
+      var scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop;
+      if (scrollTop >= offsetTop) {
+        $('.toc').addClass('toc-fixed');
+      } else {
+        $('.toc').removeClass('toc-fixed');
+      }
+    }
+  }
+});
+</script>
+
+    <div class="openNav no-select" style="height: 50px;">
+      <div class="iconflat no-select" style="width: 50px; height: 50px;">
+        <div class="icon"></div>
+      </div>
+      <div class="site-branding search-form-submit">
+        <i class="iconfont js-toggle-search iconsearch icon-search"></i>
+      </div>
+    </div>
+  </section>
+  <div id="mo-nav" class="">
+  <div class="m-avatar">
+    <img src="/images/custom/avatar-shiori.jpg">
+  </div>
+  <p style="text-align: center; color: #333; font-weight: 900; font-family: 'Ubuntu', sans-serif; letter-spacing: 1.5px">Doubleen's Blog</p>
+  <p style="text-align: center; word-spacing: 20px;">
+    
+      
+        <a href="http://github.com/Doubleen233" class="fa fa-github" target="_blank" style="color: #333; margin-left:20px"></a>
+      
+        <a href="http://weibo.com/5547217466" class="fa fa-weibo" target="_blank" style="color: #dd4b39; margin-left:20px"></a>
+      
+    
+  </p>
+  <ul id="menu-new-1" class="menu">
+    
+      <li>
+        <a href="/">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-fort-awesome faa-shake" aria-hidden="true"></i>
+            首页
+          </span>
+        </a>
+        
+      </li>
+    
+      <li>
+        <a href="/archives">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-archive faa-shake" aria-hidden="true"></i>
+            归档
+          </span>
+        </a>
+        
+      </li>
+    
+      <li>
+        <a href="javascript:;">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-list-ul faa-vertical" aria-hidden="true"></i>
+            清单
+          </span>
+        </a>
+        
+          <ul class="sub-menu">
+            
+              <li>
+                <a href="/bangumi/">
+                  <i class="fa fa-film faa-vertical" aria-hidden="true"></i>
+                  番组
+                </a>
+              </li>
+            
+              <li>
+                <a href="/music/">
+                  <i class="fa fa-headphones" aria-hidden="true"></i>
+                  歌单
+                </a>
+              </li>
+            
+          </ul>
+        
+      </li>
+    
+      <li>
+        <a href="/links/">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-link faa-shake" aria-hidden="true"></i>
+            友人帐
+          </span>
+        </a>
+        
+      </li>
+    
+      <li>
+        <a href="/competition/">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-trophy faa-shake" aria-hidden="true"></i>
+            赛事
+          </span>
+        </a>
+        
+      </li>
+    
+      <li>
+        <a href="/contests/">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-code faa-shake" aria-hidden="true"></i>
+            比赛
+          </span>
+        </a>
+        
+      </li>
+    
+      <li>
+        <a href="/tasks/">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-tasks faa-shake" aria-hidden="true"></i>
+            任务
+          </span>
+        </a>
+        
+      </li>
+    
+      <li>
+        <a href="/about/">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-leaf faa-wrench" aria-hidden="true"></i>
+            关于
+          </span>
+        </a>
+        
+      </li>
+    
+      <li>
+        <a href="/atom.xml">
+          <span class="faa-parent animated-hover">
+            <i class="fa  fa-rss faa-pulse" aria-hidden="true"></i>
+            RSS
+          </span>
+        </a>
+        
+      </li>
+    
+  </ul>
+  <p style="text-align: center; font-size: 13px; color: #b9b9b9;">&copy 2019 hexo-sakura</p>
+</div>
+<button onclick="topFunction()" class="mobile-cd-top" id="moblieGoTop" title="Go to top" style="display: none;"><i class="fa fa-chevron-up" aria-hidden="true"></i></button>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+<script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+<!-- require MetingJS -->
+<script src="https://cdn.jsdelivr.net/npm/meting@2/dist/Meting.min.js"></script>
+<style>
+  .aplayer .aplayer-lrc {
+    height: 35px;
+  }
+  .aplayer .aplayer-lrc p{
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 18px !important;
+  }
+  .aplayer .aplayer-lrc p.aplayer-lrc-current{
+    color: #FF1493;
+  }
+  .aplayer.aplayer-narrow .aplayer-body{
+    left: -66px !important;
+  }
+  .aplayer.aplayer-fixed .aplayer-lrc {
+    display: none;
+  }
+  .aplayer .aplayer-lrc.aplayer-lrc-hide {
+      display:none !important;
+  }
+  .aplayer.aplayer-fixed .lrc-show {
+    display: block;
+    background: rgba(255, 255, 255, 0.8);
+  }
+</style>
+<meting-js
+
+</meting-js>
+<script>
+  $(function(){
+    $('body').on('click', '.aplayer', function(){
+      if($('.aplayer-button').hasClass('aplayer-play')) {
+        $('.aplayer-lrc').removeClass('lrc-show');
+      } else {
+        $('.aplayer-lrc').addClass('lrc-show');
+      }
+    })
+  });
+</script>
+</body>
+</html>
